@@ -24,3 +24,45 @@ test('readiness verifies authenticated content, rejects a bare 401 and unreachab
   await new Promise(resolve=>server.close(resolve));
   assert.equal((await dshReadiness(port)).ready,false);
 });
+
+test('an authenticated homepage alone cannot certify the Vibeify services', async (t) => {
+  const calls = [];
+  let failure;
+  const server = http.createServer(async (req, res) => {
+    if (req.url === '/?token=fixture') {
+      res.writeHead(303, { 'set-cookie': 'session=fixture; HttpOnly', location: '/' });
+      return res.end();
+    }
+    if (req.headers.cookie !== 'session=fixture') return res.writeHead(401).end();
+    if (req.url === '/') return res.end('DSH');
+    if (req.method !== 'POST' || req.headers.origin !== 'http://' + req.headers.host) return res.writeHead(403).end();
+    calls.push(req.url);
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const message = JSON.parse(body);
+    assert.equal(message.type, 'client-request');
+    assert.equal(message.method, req.url.split('/').at(-1));
+    assert.deepEqual(message.payload, {});
+    if (failure === req.url) return res.writeHead(500).end();
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({
+      type: 'server-response', rpcId: failure === 'id' ? 'wrong' : message.rpcId,
+      result: { ok: failure !== 'result', value: {} },
+    }));
+  });
+  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const port = server.address().port;
+  const startup = 'http://127.0.0.1:' + port + '/?token=fixture';
+  const testServices = (mode) => dshReadiness(port, undefined, startup, mode);
+  assert.equal((await testServices()).ready, true);
+  assert.deepEqual(calls, []);
+  assert.equal((await testServices('experience')).ready, true);
+  assert.deepEqual(calls.splice(0), ['/vibeify-updates/check', '/dsh-visuals/capabilities']);
+  assert.equal((await testServices('chatgpt')).ready, true);
+  assert.deepEqual(calls.splice(0), ['/vibeify-updates/check', '/dsh-visuals/capabilities', '/vibeify-codex-models/status']);
+  for (failure of ['/vibeify-updates/check', '/dsh-visuals/capabilities', '/vibeify-codex-models/status', 'id', 'result']) {
+    assert.equal((await testServices('chatgpt')).ready, false);
+  }
+  assert.equal((await testServices('unknown')).ready, false);
+});

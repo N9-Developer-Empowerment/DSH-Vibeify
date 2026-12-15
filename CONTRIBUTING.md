@@ -23,6 +23,17 @@ Then run:
 ./scripts/doctor.sh --source
 ```
 
+## Test the running services before a release
+
+After a test upgrade, check the actual settings routes in both provider configurations. Run the matching command for each running local profile. Substitute its port and log path. Use `experience` for DeepSeek only or Both, and `chatgpt` for ChatGPT only.
+
+```bash
+node scripts/dsh-web-readiness.mjs services 3080 "$HOME/.dsh/logs/dsh-web.log" experience
+node scripts/dsh-web-readiness.mjs services 3080 "$HOME/.dsh/logs/dsh-web.log" chatgpt
+```
+
+These checks read Updates, image capabilities and, in ChatGPT-only mode, Codex settings. Updates may refresh its cache from public package metadata. They run no model, submit no article and change no settings. The ordinary homepage check stays separate so startup works offline. Keep startup links and logs private.
+
 ## Pull-request evidence
 
 Describe:

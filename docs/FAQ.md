@@ -6,11 +6,15 @@ This page is for people who want to use DSH Vibeify without becoming terminal ex
 
 | Computer | Download | Current confidence |
 | --- | --- | --- |
-| Apple-silicon Mac, macOS 14 or newer | `DSH-Vibeify-Installer-macOS.zip` | Tested on a real Apple-silicon Mac with an isolated upgrade from 0.17.1, archive and source checks, and a live server readiness check. |
+| Apple-silicon Mac, macOS 14 or newer | `DSH-Vibeify-Installer-macOS.zip` | Tested on a real Apple-silicon Mac with an isolated upgrade from 0.18.1, new and saved sessions, and live service checks. |
 | Windows 10/11, x64 or arm64 | `DSH-Vibeify-Installer-Windows.zip` | Preview. The PowerShell source and cross-platform contracts are checked, but this release still needs a real Windows-machine installation run before it is labelled fully verified. |
 | Current desktop Linux, x64 or arm64 | `DSH-Vibeify-Installer-Linux.zip` | Preview. The shell syntax and cross-platform contracts are checked, but each distribution still needs a real-machine installation run before it is labelled fully verified. |
 
 DeepSeek Harness itself is a fast-moving developer preview. Its official npm route uses Node.js and is intended to be cross-platform. Vibeify nevertheless labels its own platform evidence separately: a working Mac does not prove that Windows or every Linux distribution works.
+
+## Why does the magazine load when Updates, Images or Codex settings fail?
+
+On DSH 0.3, Vibeify 0.18.1 could open the magazine but fail to load these controls. Finish any running tasks and use the [0.18.2 installer](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/tag/v0.18.2) with your existing provider choice. After restarting, open **Settings → Updates**. Check that it reports Vibeify 0.18.2 and DSH 0.3.0-rc.2. The Codex model picker appears in ChatGPT-only mode. In Both mode DeepSeek remains the lead.
 
 ## Can I check a download without installing anything?
 

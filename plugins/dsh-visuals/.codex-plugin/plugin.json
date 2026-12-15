@@ -1,6 +1,6 @@
 {
   "name": "dsh-visuals",
-  "version": "0.1.2+codex.20261215",
+  "version": "0.1.4+codex.20261215",
   "description": "Optional, provenance-preserving public image search for DSH Vibeify.",
   "author": {
     "name": "Errol Elliott and Daniela Elliott",

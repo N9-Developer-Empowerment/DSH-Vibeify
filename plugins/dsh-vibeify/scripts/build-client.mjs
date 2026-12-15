@@ -44,11 +44,12 @@ const bundles = Object.freeze([
       .trim()}\n`,
   }),
 ]);
+const localRpc = await readFile(join(pluginRoot, "local-rpc.js"), "utf8");
 const sharedServerModules = Object.freeze([
-  Object.freeze({
-    outputPath: join(pluginRoot, "..", "dsh-vibeify-experience", "local-rpc.js"),
-    source: await readFile(join(pluginRoot, "local-rpc.js"), "utf8"),
-  }),
+  ...["dsh-vibeify-experience", "dsh-visuals"].map((name) => Object.freeze({
+    outputPath: join(pluginRoot, "..", name, "local-rpc.js"),
+    source: localRpc,
+  })),
   Object.freeze({
     outputPath: join(pluginRoot, "..", "dsh-vibeify-experience", "update-check.js"),
     source: await readFile(join(pluginRoot, "update-check.js"), "utf8"),

@@ -3,14 +3,36 @@ import assert from "node:assert/strict";
 import { registerLocalRpc } from "./local-rpc.js";
 import { rpcHarness, callRpc } from "./rpc-test-harness.js";
 
-test("local RPC fences remote and unauthenticated requests before dispatch", async () => {
+test("local RPC requires the DSH 0.3 web server to admit a live peer before reading a body", async () => {
+  const h = rpcHarness();
   let calls = 0;
-  for (const [rejection, address, expected] of [[401, "127.0.0.1", 401], [403, "127.0.0.1", 403], [undefined, "192.168.1.10", 403]]) {
-    const h = rpcHarness(rejection);
-    registerLocalRpc(h.ctx, "/test", async () => { calls++; });
-    assert.equal((await callRpc(h.route, "read", {}, { address, body: "not JSON" })).status, expected);
+  registerLocalRpc(h.ctx, "/test", async () => { calls++; return { ok: true }; });
+  assert.equal(h.route.auth, "required");
+  for (const peer of [undefined, null, {}, { signal: AbortSignal.abort() }]) {
+    const response = await callRpc(h.route, "read", {}, { peer, body: "not JSON" });
+    assert.equal(response.status, 401);
+    assert.equal(response.headers["cache-control"], "no-store");
   }
+  const remote = await callRpc(h.route, "read", {}, { address: "192.0.2.1", body: "not JSON" });
+  assert.equal(remote.status, 403);
   assert.equal(calls, 0);
+  for (const address of ["::1", "127.0.0.1", "::ffff:127.0.0.1"]) {
+    assert.equal((await callRpc(h.route, "read", {}, { address })).status, 200);
+  }
+  assert.equal(calls, 3);
+});
+
+test("a disconnected DSH peer cancels in-flight local work", async () => {
+  const h = rpcHarness();
+  const peer = new AbortController();
+  let received;
+  registerLocalRpc(h.ctx, "/test", async (_endpoint, _payload, signal) => {
+    received = signal;
+    peer.abort();
+    return { ok: true };
+  });
+  await callRpc(h.route, "read", {}, { peer });
+  assert.equal(received.aborted, true);
 });
 
 test("local RPC bounds and validates requests, retains envelope and hides diagnostics", async () => {

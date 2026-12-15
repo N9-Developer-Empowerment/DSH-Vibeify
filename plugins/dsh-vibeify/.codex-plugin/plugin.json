@@ -1,6 +1,6 @@
 {
   "name": "dsh-vibeify",
-  "version": "0.18.1+codex.20261215",
+  "version": "0.18.2+codex.20261215",
   "description": "Install, operate, diagnose, and personalize DSH Vibeify with DeepSeek-only, Codex-led ChatGPT-only, or DeepSeek-led OpenAI support.",
   "author": {
     "name": "Errol Elliott and Daniela Elliott",

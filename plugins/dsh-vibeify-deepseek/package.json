@@ -1,6 +1,6 @@
 {
   "name": "dsh-vibeify-deepseek",
-  "version": "0.18.1",
+  "version": "0.18.2",
   "description": "Optional native DeepSeek-led routing for DSH Vibeify.",
   "type": "module",
   "main": "index.js",

@@ -104,7 +104,8 @@ trap 'rm -rf "$pack_directory"; rm -f "$config_dump"' EXIT
 
 # Install an immutable, content-addressed tarball. This prevents a source edit
 # from changing files underneath a live DSH process.
-install_immutable_plugin() {
+package_specs=()
+prepare_immutable_plugin() {
   local package_name="$1"
   local package_directory="$2"
   local package_cache="$dsh_home/package-cache/$package_name"
@@ -119,14 +120,15 @@ install_immutable_plugin() {
     cp "$packed_archive" "$snapshot_archive"
   fi
   node "$script_directory/validate-package-archive.mjs" "$snapshot_archive"
-  echo "Installing $package_name into DSH profile '$profile'..."
-  dsh plugin --profile "$profile" add --workspace-root "file:$snapshot_archive"
+  package_specs+=("file:$snapshot_archive")
 }
 
-install_immutable_plugin "$plugin_name" "$plugin_directory"
-install_immutable_plugin "$visual_plugin_name" "$visual_plugin_directory"
-install_immutable_plugin "$social_plugin_name" "$social_plugin_directory"
+prepare_immutable_plugin "$plugin_name" "$plugin_directory"
+prepare_immutable_plugin "$visual_plugin_name" "$visual_plugin_directory"
+prepare_immutable_plugin "$social_plugin_name" "$social_plugin_directory"
 if [[ "$provider_mode" == "deepseek-codex" ]]; then
+  # A fresh profile must exist before setting its package-local worker pin.
+  if [[ ! -f "$profile_directory/package.json" ]]; then dsh plugin --profile "$profile" install; fi
   node "$script_directory/configure-deepseek-lead.mjs" "$profile_directory" "$runtime_anchor"
 fi
 
@@ -134,11 +136,15 @@ if [[ "$provider_mode" == "deepseek-codex" ]] || { [[ -f "$profile_directory/pac
   const p=require(process.argv[1]);
   process.exit(p.dependencies?.["@deepseek-ai/dsh-subagent-codex"] ? 0 : 1);
 ' "$profile_directory/package.json"; }; then
-  dsh plugin --profile "$profile" add --workspace-root "@deepseek-ai/dsh-subagent-codex@$qualified_dsh_version"
+  package_specs+=("@deepseek-ai/dsh-subagent-codex@$qualified_dsh_version")
 fi
 if [[ "$provider_mode" == "deepseek-codex" ]]; then
-  install_immutable_plugin "dsh-vibeify-deepseek" "$repository_root/plugins/dsh-vibeify-deepseek"
+  prepare_immutable_plugin "dsh-vibeify-deepseek" "$repository_root/plugins/dsh-vibeify-deepseek"
 fi
+# Replace all owned archives in one package-manager operation. The new DSH
+# runtime correctly rejects old incompatible archives during an incremental add.
+echo "Installing Vibeify bundles into DSH profile '$profile'..."
+dsh plugin --profile "$profile" add --workspace-root "${package_specs[@]}"
 node "$script_directory/align-profile-versions.mjs" "$profile_directory/package.json" "$runtime_anchor"
 dsh plugin --profile "$profile" install
 node "$script_directory/check-profile-runtime.mjs" "$profile_directory/package.json" "$runtime_anchor"
@@ -179,7 +185,7 @@ fi
 
 printf 'Vibeify mode: %s\n' "$provider_mode"
 if [[ "$provider_mode" == "deepseek-codex" ]]; then
-  echo "DeepSeek V4.1 Flash leads; GPT-6.1 Sol is available for bounded support through your ChatGPT login."
+  echo "DeepSeek V4.1 Flash 1214 leads; GPT-6.3 Astra is available for bounded support through your ChatGPT login."
 elif [[ "$provider_mode" == "deepseek" ]]; then
   echo "Open Settings → Models after launch to connect a DeepSeek account. Installation itself needs no account."
 else

@@ -60,7 +60,7 @@ test("Windows and Linux open the token-aware local DSH URL only after its readin
 
 test("Windows shutdown guard validates listener identity and rechecks it after explicit confirmation", async () => {
   const source = await read("scripts/Install DSH Vibeify.ps1");
-  const guard = source.slice(source.indexOf("function Confirm-IdleDshUpdate"), source.indexOf("function Install-ImmutableDshPlugin"));
+  const guard = source.slice(source.indexOf("function Confirm-IdleDshUpdate"), source.indexOf("function Get-ImmutableDshPluginSpec"));
   assert.match(source, /Get-NetTCPConnection -State Listen/);
   assert.match(source, /Win32_Process/);
   assert.match(source, /GetOwnerSid/);

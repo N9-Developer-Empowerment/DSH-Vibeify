@@ -10,11 +10,9 @@ const root = path.resolve(import.meta.dirname, "..");
 const installerUnderTest = process.env.DSH_VIBEIFY_INSTALLER_UNDER_TEST
   || path.join(root, "scripts", "Install DSH Vibeify.command");
 const expectedPort = process.env.DSH_VIBEIFY_EXPECTED_PORT || "39989";
-const qualifiedDshVersion = JSON.parse(await readFile(path.join(root, "plugins", "dsh-vibeify", "package.json"), "utf8"))
-  .peerDependencies["@deepseek-ai/dsh-agent"];
-const qualifiedFrameworkVersions = qualifiedDshVersion === "0.2.1-rc.2"
-  ? { cordis: "4.0.5", schemastery: "3.18.5" }
-  : { cordis: "4.0.4", schemastery: "3.18.4" };
+const governedPackage = JSON.parse(await readFile(path.join(root, "plugins", "dsh-vibeify", "package.json"), "utf8"));
+const qualifiedDshVersion = governedPackage.peerDependencies["@deepseek-ai/dsh-agent"];
+const qualifiedFrameworkVersions = { cordis: "4.1.0", schemastery: "3.19.0", "cordis-plugin-include": "1.1.0" };
 
 async function executable(filePath, source) {
   await writeFile(filePath, source, "utf8");
@@ -125,17 +123,28 @@ if(args[0]==="plugin"&&args.includes("install")){
   const folder=path.join(dir,"node_modules","@deepseek-ai",name);mkdirSync(folder,{recursive:true});
   writeFileSync(path.join(folder,"package.json"),JSON.stringify({name:"@deepseek-ai/"+name,version:"${qualifiedDshVersion}"}));
  }
+ const profileManifest=JSON.parse(readFileSync(path.join(dir,"package.json"),"utf8"));
+ if(profileManifest.dependencies["dsh-vibeify-deepseek"]){
+  const worker=path.join(dir,"node_modules","@deepseek-ai","dsh-subagent-codex");
+  const cli=path.join(worker,"node_modules","@openai","codex");
+  mkdirSync(cli,{recursive:true});
+  writeFileSync(path.join(worker,"package.json"),JSON.stringify({name:"@deepseek-ai/dsh-subagent-codex",version:"${qualifiedDshVersion}"}));
+  const version="${governedPackage.dependencies["@openai/codex"]}";
+  writeFileSync(path.join(cli,"package.json"),JSON.stringify({name:"@openai/codex",version}));
+ }
  const boot=path.join(dir,"node_modules","@deepseek-ai","dsh-app-boot");
  mkdirSync(path.dirname(boot),{recursive:true});
  symlinkSync(path.join(process.env.FAKE_NPM_ROOT,"@deepseek-ai","dsh","node_modules","@deepseek-ai","dsh-app-boot"),boot,"dir");
  process.exit(0);
 }
 if(args[0]==="plugin"&&args.includes("add")){
- const profile=args[args.indexOf("--profile")+1]||"web";const source=args[args.indexOf("--workspace-root")+1]||"";
- const name=source.includes("@deepseek-ai/dsh-subagent-codex")?"@deepseek-ai/dsh-subagent-codex":source.includes("dsh-vibeify-deepseek")?"dsh-vibeify-deepseek":source.includes("dsh-social-desk")?"dsh-social-desk":source.includes("dsh-visuals")?"dsh-visuals":source.includes("dsh-vibeify-experience")?"dsh-vibeify-experience":"dsh-vibeify";
+ const profile=args[args.indexOf("--profile")+1]||"web";const sources=args.slice(args.indexOf("--workspace-root")+1);
  const dir=path.join(process.env.DSH_HOME,"profiles",profile);mkdirSync(dir,{recursive:true});
  const manifest=path.join(dir,"package.json");const current=existsSync(manifest)?JSON.parse(readFileSync(manifest,"utf8")):{dependencies:{},dsh:{profile:{bundles:["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app"]}}};
- current.dependencies[name]=source;if(!current.dsh.profile.bundles.includes(name))current.dsh.profile.bundles.push(name);
+ for(const source of sources){
+  const name=source.includes("@deepseek-ai/dsh-subagent-codex")?"@deepseek-ai/dsh-subagent-codex":source.includes("dsh-vibeify-deepseek")?"dsh-vibeify-deepseek":source.includes("dsh-social-desk")?"dsh-social-desk":source.includes("dsh-visuals")?"dsh-visuals":source.includes("dsh-vibeify-experience")?"dsh-vibeify-experience":"dsh-vibeify";
+  current.dependencies[name]=source;if(!current.dsh.profile.bundles.includes(name))current.dsh.profile.bundles.push(name);
+ }
  writeFileSync(manifest,JSON.stringify(current,null,2));process.exit(0);
 }
 if(args.includes("--dump-config")){const profile=args[args.indexOf("--profile")+1]||"web";const manifest=JSON.parse(readFileSync(path.join(process.env.DSH_HOME,"profiles",profile,"package.json"),"utf8"));console.log("name: dsh-vibeify\\nprovider: "+(manifest.dependencies["dsh-vibeify"]?"codex-chatgpt":"deepseek"));process.exit(0)}
@@ -187,7 +196,9 @@ exec "$REAL_CURL" "$@"
     assert.match(log, /dsh plugin --profile web add --workspace-root file:/);
     assert.match(log, /codex login status/);
     assert.match(log, /configure-deepseek-lead\.mjs/);
-    assert.match(log, /dsh plugin --profile web add --workspace-root @deepseek-ai\/dsh-subagent-codex@/);
+    const adds = log.split("\n").filter(line => line.startsWith("dsh plugin --profile web add "));
+    assert.equal(adds.length, 1, "the four mutually compatible archives and native worker install together");
+    assert.match(adds[0], /dsh-vibeify-experience.*dsh-visuals.*dsh-social-desk.*@deepseek-ai\/dsh-subagent-codex@.*dsh-vibeify-deepseek/);
     assert.match(log, startPattern);
     assert.match(log, /readiness check/);
     assert.match(log, /readiness url/);

@@ -46,8 +46,8 @@ for command_name in curl unzip npm node; do
   fi
 done
 
-if ! node -e 'const [major,minor]=process.versions.node.split(".").map(Number);process.exit((major===22&&minor>=19)||major>=24?0:1)'; then
-  fail "DSH needs Node.js 22.19 or later in the 22.x line, or Node.js 24 or later; this computer has $(node --version)."
+if ! node -e 'const [major,minor]=process.versions.node.split(".").map(Number);process.exit((major===24&&minor>=9)||major>24?0:1)'; then
+  fail "DSH needs Node.js 24.9.0 or later; this computer has $(node --version)."
 fi
 
 temporary_directory="$(mktemp -d -t dsh-vibeify-download.XXXXXX)"
@@ -119,7 +119,8 @@ if [[ "$account_choice" == "2" || "$account_choice" == "3" ]]; then
   if [[ "$account_choice" == "3" ]]; then provider_mode="deepseek-codex"; else provider_mode="chatgpt"; fi
   if ! command -v codex >/dev/null 2>&1; then
     say "Installing the official Codex command so ChatGPT can be connected..."
-    npm install --global @openai/codex@latest || fail "Codex could not be installed. The FAQ explains safe npm permission fixes."
+    codex_version="$(node -p "require(process.argv[1]).dependencies['@openai/codex']" "$project_directory/plugins/dsh-vibeify/package.json")"
+    npm install --global "@openai/codex@$codex_version" || fail "Codex could not be installed. The FAQ explains safe npm permission fixes."
   fi
   if [[ "$(codex login status 2>&1 || true)" != *"Logged in using ChatGPT"* ]]; then
     say "Your browser will open for ChatGPT sign-in. Return here when it finishes."

@@ -170,13 +170,12 @@ function Confirm-IdleDshUpdate {
   throw "The DSH port is still occupied. No software or profile changes were made."
 }
 
-function Install-ImmutableDshPlugin(
+function Get-ImmutableDshPluginSpec(
   [string]$ProjectDirectory,
   [string]$PackageName,
   [string]$PackageDirectory,
   [string]$DshHome,
-  [string]$PackDirectory,
-  [string]$ProfileName
+  [string]$PackDirectory
 ) {
   $packOutput = @(& npm pack $PackageDirectory --silent --pack-destination $PackDirectory)
   Assert-Native "Packaging $PackageName"
@@ -191,10 +190,9 @@ function Install-ImmutableDshPlugin(
   if (-not (Test-Path -LiteralPath $SnapshotArchive)) {
     Copy-Item -LiteralPath $PackedArchive -Destination $SnapshotArchive
   }
-  & node (Join-Path $ProjectDirectory "scripts\validate-package-archive.mjs") $SnapshotArchive
+  & node (Join-Path $ProjectDirectory "scripts\validate-package-archive.mjs") $SnapshotArchive | Out-Host
   Assert-Native "Validating the immutable $PackageName package"
-  & dsh plugin --profile $ProfileName add --workspace-root "file:$SnapshotArchive"
-  Assert-Native "Adding $PackageName to DSH"
+  return "file:$SnapshotArchive"
 }
 
 try {
@@ -218,8 +216,8 @@ try {
   $nodeParts = $nodeVersionText.Split(".")
   $nodeMajor = [int]$nodeParts[0]
   $nodeMinor = [int]$nodeParts[1]
-  if (-not (($nodeMajor -eq 22 -and $nodeMinor -ge 19) -or $nodeMajor -ge 24)) {
-    throw "DSH needs Node.js 22.19 or later in the 22.x line, or Node.js 24 or later; this computer has v$nodeVersionText."
+  if (-not (($nodeMajor -eq 24 -and $nodeMinor -ge 9) -or $nodeMajor -gt 24)) {
+    throw "DSH needs Node.js 24.9.0 or later; this computer has v$nodeVersionText."
   }
 
   $TemporaryDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("dsh-vibeify-download-" + [guid]::NewGuid().ToString("N"))
@@ -341,7 +339,9 @@ try {
     if ($ProviderMode -in @("chatgpt", "deepseek-codex")) {
       if (-not (Get-Command codex -ErrorAction SilentlyContinue)) {
         Write-Host "Installing the official Codex command so ChatGPT can be connected..."
-        & npm install --global "@openai/codex@latest"
+        $CodexVersion = (& node -p "require(process.argv[1]).dependencies['@openai/codex']" (Join-Path $ProjectDirectory "plugins\dsh-vibeify\package.json") | Out-String).Trim()
+        Assert-Native "Reading the qualified Codex version"
+        & npm install --global "@openai/codex@$CodexVersion"
         Assert-Native "Installing Codex"
       }
       $loginStatus = (& codex login status 2>&1 | Out-String)
@@ -401,22 +401,28 @@ try {
 
     $PackDirectory = Join-Path $TemporaryDirectory "pack"
     New-Item -ItemType Directory -Path $PackDirectory | Out-Null
-    Install-ImmutableDshPlugin $ProjectDirectory $PluginName $PluginDirectory $DshHome $PackDirectory $ProfileName
-    Install-ImmutableDshPlugin $ProjectDirectory $VisualPluginName $VisualPluginDirectory $DshHome $PackDirectory $ProfileName
-    Install-ImmutableDshPlugin $ProjectDirectory $SocialPluginName $SocialPluginDirectory $DshHome $PackDirectory $ProfileName
+    # Validate all archives before asking DSH to replace the previous set together.
+    $PackageSpecs = @(
+      Get-ImmutableDshPluginSpec $ProjectDirectory $PluginName $PluginDirectory $DshHome $PackDirectory
+      Get-ImmutableDshPluginSpec $ProjectDirectory $VisualPluginName $VisualPluginDirectory $DshHome $PackDirectory
+      Get-ImmutableDshPluginSpec $ProjectDirectory $SocialPluginName $SocialPluginDirectory $DshHome $PackDirectory
+    )
     if ($ProviderMode -eq "deepseek-codex") {
+      if (-not (Test-Path -LiteralPath $ProfilePackage)) {
+        & dsh plugin --profile $ProfileName install
+        Assert-Native "Creating the DSH profile"
+      }
       & node (Join-Path $ProjectDirectory "scripts\configure-deepseek-lead.mjs") $ProfileDirectory $RuntimeAnchor
       Assert-Native "Configuring DeepSeek leadership"
     }
-
-    $existingProfile = Get-Content -Raw -LiteralPath $ProfilePackage | ConvertFrom-Json
     if ($ProviderMode -eq "deepseek-codex" -or $existingProfile.dependencies.PSObject.Properties.Name -contains "@deepseek-ai/dsh-subagent-codex") {
-      & dsh plugin --profile $ProfileName add --workspace-root "@deepseek-ai/dsh-subagent-codex@$TargetVersion"
-      Assert-Native "Installing the qualified Codex worker"
+      $PackageSpecs += "@deepseek-ai/dsh-subagent-codex@$TargetVersion"
     }
     if ($ProviderMode -eq "deepseek-codex") {
-      Install-ImmutableDshPlugin $ProjectDirectory "dsh-vibeify-deepseek" (Join-Path $ProjectDirectory "plugins\dsh-vibeify-deepseek") $DshHome $PackDirectory $ProfileName
+      $PackageSpecs += Get-ImmutableDshPluginSpec $ProjectDirectory "dsh-vibeify-deepseek" (Join-Path $ProjectDirectory "plugins\dsh-vibeify-deepseek") $DshHome $PackDirectory
     }
+    & dsh plugin --profile $ProfileName add --workspace-root @PackageSpecs
+    Assert-Native "Installing the qualified Vibeify bundles together"
     & node (Join-Path $ProjectDirectory "scripts\align-profile-versions.mjs") $ProfilePackage $RuntimeAnchor
     Assert-Native "Aligning the profile runtime"
     & dsh plugin --profile $ProfileName install

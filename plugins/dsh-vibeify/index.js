@@ -25,6 +25,7 @@ import {
   policyModel,
   reasoningLabel,
   supportedReasoningEfforts,
+  defaultCodexEffort,
   runtimeStatus,
   summarizeTokenUsage,
   validateCodexRuntimeSettingsAgainstCatalog,
@@ -1124,9 +1125,7 @@ class CodexChatGptAdapter extends LlmAdapter {
               name: CODEX_REASONING_CHOICES.find((choice) => choice.id === id)?.label ?? id,
               description: entry.supportedReasoningEfforts.find((effort) => effort.reasoningEffort === id)?.description,
             })),
-            ...(typeof entry.defaultReasoningEffort === "string"
-              ? { defaultEffort: entry.defaultReasoningEffort }
-              : {}),
+            defaultEffort: defaultCodexEffort(entry),
           },
         }),
       });
@@ -1159,7 +1158,7 @@ class CodexChatGptAdapter extends LlmAdapter {
     return resolveCodexRuntimeSettings({
       capabilityLevel: "custom",
       model,
-      reasoningEffort: reasoningEffort ?? entry.defaultReasoningEffort,
+      reasoningEffort: reasoningEffort ?? defaultCodexEffort(entry),
     });
   }
 

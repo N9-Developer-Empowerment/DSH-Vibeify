@@ -4,11 +4,11 @@
 
 DSH Vibeify is an open-source, local magazine for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It gives AI work a visual, content-first home: use DeepSeek, ChatGPT, or both; keep Chat for control; and share only the finished article you choose.
 
-Vibeify 0.17.1 improves magazine-card and image recovery while retaining **DeepSeek-led with OpenAI support**: DeepSeek V4.1 Flash 1017 leads through `deepseek-flash`, with GPT-6.1 Sol available for bounded tasks through ChatGPT-authenticated Codex. This mode uses Harness 0.2.1-rc.2 and Codex 0.164.0. See [the installation route](docs/INSTALL.md#deepseek-led-with-openai-support).
+**Vibeify 0.18.0** brings [DeepSeek V4.1 Flash 1214](https://api-docs.deepseek.com/news/news261214/) and [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) to the magazine. Choose **Both** to have DeepSeek lead, send a focused task to Astra when useful, check the result and write the answer. ChatGPT-only users can choose Astra in **Settings → Codex** when their account offers it. [Read the release notes](docs/releases/0.18.0.md) or [upgrade Vibeify](docs/INSTALL.md#deepseek-led-with-openai-support).
 
 [![Watch the real DSH Vibeify welcome edition and finished walkthrough](docs/assets/dsh-vibeify-magazine-social.png)](https://youtu.be/jda4uplWsiI)
 
-[Release 0.17.1](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/tag/v0.17.1) · [Source tag](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/tree/v0.17.1) · [Download release assets](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/tag/v0.17.1) · [Watch the finished walkthrough](https://youtu.be/jda4uplWsiI) · [See how it works](docs/HOW_IT_WORKS.md) · [Get installation help](docs/FAQ.md) · [Email Vibeify](mailto:info@codingforjustice.org.uk)
+[Release 0.18.0](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/tag/v0.18.0) · [Source tag](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/tree/v0.18.0) · [Download release assets](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/tag/v0.18.0) · [Watch the finished walkthrough](https://youtu.be/jda4uplWsiI) · [See how it works](docs/HOW_IT_WORKS.md) · [Get installation help](docs/FAQ.md) · [Email Vibeify](mailto:info@codingforjustice.org.uk)
 
 The real 2:24 demonstration opens Vibe with content, turns a Chat request into a visual card, uses an explicit Update, then previews one article privately before optional publication. [Watch it on YouTube.](https://youtu.be/jda4uplWsiI)
 
@@ -65,7 +65,7 @@ Choose the provider setup that suits you:
 
 - **DeepSeek only:** native DSH/DeepSeek runs the agent and the provider-neutral Vibe package supplies the experience.
 - **ChatGPT only:** a ChatGPT-authenticated Codex agent leads and works without an OpenAI API key.
-- **Both (DeepSeek leads, OpenAI supports):** native DeepSeek plans and owns the final answer; an optional GPT-6.1 Sol Codex worker can handle bounded subtasks through ChatGPT sign-in. The lead reviews the worker's result.
+- **Both (DeepSeek leads, OpenAI supports):** native DeepSeek plans and owns the final answer; an optional GPT-6.3 Astra Codex worker can handle bounded subtasks through ChatGPT sign-in. The lead reviews the worker's result.
 
 The original Codex-led mode remains available as **ChatGPT only** (`--provider chatgpt` for the developer installer). For the new **Both** mode, connect DeepSeek under DSH **Settings → Models** and sign in to Codex with ChatGPT if you want the optional worker. Installation can finish before either account is connected. DeepSeek billing and ChatGPT plan limits remain separate.
 
@@ -101,23 +101,23 @@ It does not switch provider mode without telling you, send your images elsewhere
 
 ### I want to try it
 
-For the verified Apple-silicon macOS route, [download the installer](https://dsh-vibeify.ezzye.chatgpt.site/DSH-Vibeify-Installer-macOS.zip), unzip it, and open **Install DSH Vibeify.command**. It installs or updates DSH and Vibeify, lets you choose DeepSeek only, ChatGPT only, DeepSeek with OpenAI support, or later, runs checks, and opens DSH. It never asks for an API key.
+For the verified Apple-silicon macOS route, [download the installer](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/download/v0.18.0/DSH-Vibeify-Installer-macOS.zip), unzip it, and open **Install DSH Vibeify.command**. It installs or updates DSH and Vibeify, lets you choose DeepSeek only, ChatGPT only, DeepSeek with OpenAI support, or later, runs checks, and opens DSH. It never asks for an API key.
 
 The repository also contains friendly **Windows** and **Linux** preview installers. They use the same public-source, immutable-package, provider-choice, non-billing-check, and do-not-interrupt-active-work contract. They will remain visibly labelled preview until the complete path has passed on real Windows and representative Linux machines; a Mac-only test is not treated as cross-platform evidence. See [Installation](docs/INSTALL.md) for the current downloads and [Installation and help FAQ](docs/FAQ.md) for check-only mode and private, free-chat troubleshooting.
 
-For the developer route you need Node.js 22.19+ in the 22.x line, or Node.js 24+, and Git:
+For the developer route, install Git and Node.js 24.9.0 or later. Finish active work and stop the existing DSH server before changing the runtime.
 
 ```bash
-git clone https://github.com/N9-Developer-Empowerment/DSH-Vibeify.git
+git clone --branch v0.18.0 https://github.com/N9-Developer-Empowerment/DSH-Vibeify.git
 cd DSH-Vibeify
 ./scripts/install-dsh.sh --replace
-./scripts/install-vibeify.sh --provider deepseek-codex # DeepSeek leads, optional GPT-6.1 Sol worker
+./scripts/install-vibeify.sh --provider deepseek-codex # DeepSeek leads, optional GPT-6.3 Astra worker
 # Or choose deepseek (DeepSeek only), chatgpt (Codex leads), or auto (preserve/detect mode)
 ./scripts/doctor.sh
-dsh web
+dsh --profile web
 ```
 
-The installer does not restart a DSH process that is already running. Finish active work first. If DSH is already open on port 3080, reuse that page instead of starting a second copy.
+For an existing setup, use `--provider auto` to retain your provider mode. Open a new session to use the updated preset. Existing conversations retain their saved settings.
 
 For screenshots, alternative profiles, DeepSeek credentials, updating, migration, and removal, read the [full installation guide](docs/INSTALL.md). For the product lifecycle before or after installation, see [How it works](docs/HOW_IT_WORKS.md).
 
@@ -140,10 +140,10 @@ For screenshots, alternative profiles, DeepSeek credentials, updating, migration
 - **Simple manual link sharing.** Copy an existing public link or use your device’s share action, then make the final post yourself. Private Vibe articles retain their separate preview and explicit **Publish public link** step. No social account setup, scheduling or automatic posting. See [Sharing](docs/SHARING.md).
 - **Provider-neutral Vibe.** `dsh-vibeify-experience` supplies Vibe without installing a Codex provider, so native DSH/DeepSeek remains in control.
 - **Optional governed mode.** `dsh-vibeify` uses ChatGPT-authenticated Codex and deliberately removes OpenAI API-key fallbacks from the child process. In this mode Codex remains the lead.
-- **DeepSeek-led OpenAI support.** `dsh-vibeify-deepseek` keeps native DeepSeek as the lead and adds a separate Vibeify preset with an optional one-shot GPT-6.1 Sol worker. DeepSeek reviews the returned evidence and owns the final answer. The original Standard preset remains available.
-- **DeepSeek V4.1 Flash 1017 lead.** The Vibeify DeepSeek preset uses the official `deepseek-flash` alias as its main route. Its optional GPT-6.1 Sol worker is available for bounded tasks through ChatGPT sign-in.
+- **DeepSeek-led OpenAI support.** `dsh-vibeify-deepseek` keeps native DeepSeek as the lead and adds a separate Vibeify preset with an optional one-shot GPT-6.3 Astra worker. DeepSeek reviews the returned evidence and owns the final answer. The original Standard preset remains available.
+- **DeepSeek V4.1 Flash 1214 lead.** The Vibeify DeepSeek preset uses the official `deepseek-flash` alias as its main route. Its optional GPT-6.3 Astra worker is available for bounded tasks through ChatGPT sign-in.
 - **A route-specific quality gate.** In Codex-led mode, Codex sets acceptance criteria and checks returned DeepSeek evidence. In DeepSeek-led mode, the DeepSeek lead reviews optional Codex-worker results before deciding what to use. A worker's own claim of success is not the acceptance check.
-- **Choose your Codex lead.** In ChatGPT-only mode, open **Settings → Codex** to choose the signed-in main model and supported thinking effort. This setting does not change the DeepSeek-led route's GPT-6.1 Sol specialist, which is fixed for that worker.
+- **Choose your Codex lead.** In ChatGPT-only mode, open **Settings → Codex** to choose the signed-in main model and supported thinking effort. This setting does not change the DeepSeek-led route's GPT-6.3 Astra specialist, which is fixed for that worker.
 - **A safe update centre.** Open **Settings → Updates** to check the installed DSH, Vibeify, and bundled Codex agent separately. A newer Codex release is not labelled installable until Vibeify has qualified it. The updater route is platform-aware: macOS opens the verified friendly updater, while Windows and Linux open their clearly labelled preview/help route until real-machine qualification is complete.
 - **Clearer live work.** Chat receives useful progress, Queue or Steer controls remain available while the agent is busy, and explicit magazine updates or public-content requests can publish closed, source-checked chunks into Vibe without exposing reasoning or raw worker prose. Vibeify opens the current Think disclosure while work is live, then closes that same disclosure once when the final answer settles; the reader can reopen it without the interface fighting back.
 - **Fewer unnecessary prompts.** Local work follows the selected DSH/Codex permissions; protected external actions still require the applicable confirmation route.
@@ -164,7 +164,7 @@ The Codex-led route may send well-defined execution packets to a DeepSeek worker
 
 Codex does not simply ask whether the worker says it succeeded. It inspects the actual diff, files, test results, sources, or other task evidence. Passing work is reused; Codex repairs only failed or unverifiable parts instead of pointlessly repeating everything.
 
-In the DeepSeek-led route, DeepSeek chooses whether a bounded task is suitable for the optional GPT-6.1 Sol worker. The worker uses a workspace-write sandbox with Codex automatic permission review. The lead reviews its result; it does not transfer final acceptance to the worker. The two-worker limit is prompt policy, not a hard runtime cap.
+In the DeepSeek-led route, DeepSeek chooses whether a bounded task is suitable for the optional GPT-6.3 Astra worker. The worker uses a workspace-write sandbox with Codex automatic permission review. The lead reviews its result; it does not transfer final acceptance to the worker. The two-worker limit is prompt policy, not a hard runtime cap.
 
 Pricing and model availability change. Consult current provider information before estimating costs.
 
@@ -207,9 +207,9 @@ DSH-Vibeify/
 
 The bridge currently pins:
 
-- `@deepseek-ai/dsh` `0.2.1-rc.2`
-- `@openai/codex` `0.164.0` inside the governed bridge and native worker
-- DSH Vibeify `0.17.1`
+- `@deepseek-ai/dsh` `0.2.2-rc.5`
+- `@openai/codex` `0.177.4` inside the governed bridge and native worker
+- DSH Vibeify `0.18.0`
 
 Before changing authentication, approvals, routing, image transfer, external actions, or provider behavior, read [Architecture](docs/ARCHITECTURE.md), [Security and billing](docs/SECURITY.md), [Contributing](CONTRIBUTING.md), and [AGENTS.md](AGENTS.md).
 

@@ -1,5 +1,8 @@
 export const CODEX_MODEL_CHOICES = Object.freeze([
   { id: "gpt-6-luna", label: "GPT-6 Luna" },
+  { id: "gpt-6.3-astra", label: "GPT-6.3 Astra" },
+  { id: "gpt-6.2-astra", label: "GPT-6.2 Astra" },
+  { id: "gpt-6.2-sol", label: "GPT-6.2 Sol" },
   { id: "gpt-6.1-sol", label: "GPT-6.1 Sol" },
   { id: "gpt-6-sol", label: "GPT-6 Sol" },
   { id: "gpt-6-astra", label: "GPT-6 Astra" },
@@ -10,6 +13,9 @@ export const CODEX_MODEL_CHOICES = Object.freeze([
 
 export const CODEX_SPECIALIST_MODEL_IDS = Object.freeze([
   "gpt-5.6-terra",
+  "gpt-6.3-astra",
+  "gpt-6.2-astra",
+  "gpt-6.2-sol",
   "gpt-6.1-sol",
   "gpt-6-sol",
   "gpt-6-astra",
@@ -80,8 +86,14 @@ export function supportedReasoningEfforts(entry) {
   return Array.isArray(entry?.supportedReasoningEfforts)
     ? entry.supportedReasoningEfforts
       .map((effort) => effort?.reasoningEffort)
-      .filter((effort) => typeof effort === "string" && effort.length > 0)
+      // The picker and runtime must agree when Codex adds a new reasoning mode.
+      .filter((effort) => CODEX_REASONING_CHOICES.some(({ id }) => id === effort))
     : [];
+}
+
+export function defaultCodexEffort(entry) {
+  const supported = supportedReasoningEfforts(entry);
+  return supported.includes(entry?.defaultReasoningEffort) ? entry.defaultReasoningEffort : supported[0];
 }
 
 export function validateCodexRuntimeSettingsAgainstCatalog(value, models) {
@@ -194,7 +206,7 @@ export function selectableCodexModels(models) {
     efforts: supportedReasoningEfforts(entry).map((effort) => ({
       id: effort, label: reasoningLabel(effort),
     })),
-    defaultEffort: entry.defaultReasoningEffort,
+    defaultEffort: defaultCodexEffort(entry),
   }));
 }
 

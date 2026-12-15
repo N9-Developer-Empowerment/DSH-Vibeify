@@ -2,9 +2,11 @@
 
 ## Native DeepSeek-led routing
 
-`dsh-vibeify-experience` supplies the magazine without a Codex lead provider. The optional `dsh-vibeify-deepseek` bundle keeps the default on `deepseek-official/deepseek-flash` and contributes a separate preset with one `subagent_codex` tool. The registered native worker uses `gpt-6.1-sol`; its ephemeral one-shot result is evidence for DeepSeek to verify, not an independently accepted answer. The existing Codex-led provider remains a separate selectable installation mode. Policy sections are scoped to the new preset, so the original Standard preset and native Codex child do not inherit recursive worker instructions.
+`dsh-vibeify-experience` supplies the magazine without a Codex lead provider. The optional `dsh-vibeify-deepseek` bundle keeps the default on `deepseek-official/deepseek-flash` and contributes a separate preset with one `subagent_codex` tool. The registered native worker uses `gpt-6.3-astra`; its ephemeral one-shot result is evidence for DeepSeek to verify, not an independently accepted answer. The existing Codex-led provider remains a separate selectable installation mode. Policy sections are scoped to the new preset, so the original Standard preset and native Codex child do not inherit recursive worker instructions.
 
 `scripts/configure-deepseek-lead.mjs` changes only the selected default model/preset, retires the inactive Codex lead settings row, and pins the worker payload. It preserves unrelated permission and credential settings with local backups. `align-profile-versions.mjs` qualifies the full dependency graph and framework versions, including physical bootstrap identity. The appearance and public sharing modules are independent of these provider changes.
+
+The official Flash route keeps a stable ID. `model-routing-policy.json` records its verified model name and prices. The Codex bridge intersects the authenticated catalogue with its supported effort settings in `codex-capability.js`. The combined preset fixes the worker ID in `plugins/dsh-vibeify-deepseek/cordis.patch.yml`. Installation and the runtime check both read the Codex version from the governed package manifest. The check resolves the CLI from the native worker’s physical package directory to catch stale nested installs.
 
 For the reader-facing lifecycle before the module-level detail, see [How DSH Vibeify works](HOW_IT_WORKS.md).
 
@@ -24,7 +26,7 @@ DSH Vibeify has four deliberately separate faces.
 
 `plugins/dsh-vibeify` composes the same generated visual client with Codex-only capability, approval, progress, Queue, and Steer controls enabled, plus the host bridge. A build-time feature constant keeps those Codex controls out of the provider-neutral runtime while both modes reuse one tested source implementation.
 
-`plugins/dsh-vibeify-deepseek` is a separate native DeepSeek-led bundle. It selects the Vibeify DeepSeek preset without replacing the original Standard preset, mounts the official `@deepseek-ai/dsh-subagent-codex` provider, and exposes one one-shot `subagent_codex` tool to the DeepSeek lead. The worker is fixed to `gpt-6.1-sol`; the parent DeepSeek agent owns planning and final acceptance. A policy asks for no more than two workers, but this instruction is not an enforced runtime cap.
+`plugins/dsh-vibeify-deepseek` is a separate native DeepSeek-led bundle. It selects the Vibeify DeepSeek preset without replacing the original Standard preset, mounts the official `@deepseek-ai/dsh-subagent-codex` provider, and exposes one one-shot `subagent_codex` tool to the DeepSeek lead. The worker is fixed to `gpt-6.3-astra`; the parent DeepSeek agent owns planning and final acceptance. A policy asks for no more than two workers, but this instruction is not an enforced runtime cap.
 
 ## Codex-led lead and worker flow
 
@@ -46,10 +48,10 @@ Codex owns the parent turn throughout this mode. For non-trivial work it first d
 ```text
 User
   └─ DSH Web UI
-      └─ Native DeepSeek lead (deepseek-flash / V4.1 Flash 1017)
+      └─ Native DeepSeek lead (deepseek-flash / V4.1 Flash 1214)
           ├─ plan + acceptance criteria (DeepSeek)
           ├─ optional bounded one-shot task
-          │   └─ GPT-6.1 Sol through ChatGPT-authenticated Codex
+          │   └─ GPT-6.3 Astra through ChatGPT-authenticated Codex
           ├─ review of returned workspace evidence (DeepSeek)
           └─ integration + final answer (DeepSeek)
 ```

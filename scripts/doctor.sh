@@ -96,7 +96,7 @@ if [[ "$source_only" != true ]]; then
         fi
         if grep -q 'vibeify-deepseek' "$config_dump"; then
           check "DeepSeek Flash lead is configured" grep -q 'model: deepseek-flash' "$config_dump"
-          check "GPT-6.1 Sol support is configured" grep -q 'model: gpt-6.1-sol' "$config_dump"
+          check "GPT-6.3 Astra support is configured" grep -q 'model: gpt-6.3-astra' "$config_dump"
           check "native Codex worker uses workspace approval review" grep -q 'permissionMode: approve-for-me' "$config_dump"
         fi
         printf 'INFO Connect DeepSeek under Settings → Models before asking the agent to work.\n'

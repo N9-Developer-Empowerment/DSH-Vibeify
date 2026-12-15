@@ -15,7 +15,7 @@ test("macOS and Linux installers provide a non-installing download check", async
     assert.match(source, /--check/);
     assert.match(source, /installer-self-check\.mjs/);
     assert.match(source, /Nothing was installed, no profile changed, and no model was called/);
-    assert.match(source, /major===22&&minor>=19/);
+    assert.match(source, /major===24&&minor>=9/);
     assert.match(source, /chat\.deepseek\.com/);
     assert.match(source, /chatgpt\.com/);
     assert.match(source, /gemini\.google\.com/);

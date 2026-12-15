@@ -62,7 +62,7 @@ test("Windows qualifies pnpm in the user npm prefix before DSH plugin mutations"
   const pnpmPin = windows.indexOf('$QualifiedPnpmVersion = "10.34.6"');
   const prefixGuard = windows.indexOf("StartsWith($UserProfilePath");
   const pathPrepend = windows.indexOf('$env:PATH = "$GlobalNpmPrefix;$env:PATH"');
-  const firstPluginMutation = windows.indexOf("Install-ImmutableDshPlugin $ProjectDirectory");
+  const firstPluginMutation = windows.indexOf("Get-ImmutableDshPluginSpec $ProjectDirectory");
   const profileInstall = windows.indexOf("& dsh plugin --profile $ProfileName install");
 
   assert.ok(liveGuard >= 0 && pnpmPin > liveGuard);
@@ -101,9 +101,13 @@ test("Windows restores owned defaults and installs the qualified worker before i
   const restore = source.indexOf('"scripts\\configure-deepseek-lead.mjs") --restore');
   const remove = source.indexOf('remove --workspace-root "dsh-vibeify-deepseek"');
   const configure = source.indexOf('"scripts\\configure-deepseek-lead.mjs") $ProfileDirectory');
-  const worker = source.indexOf('add --workspace-root "@deepseek-ai/dsh-subagent-codex@$TargetVersion"');
-  const bundle = source.indexOf('Install-ImmutableDshPlugin $ProjectDirectory "dsh-vibeify-deepseek"');
+  const worker = source.indexOf('$PackageSpecs += "@deepseek-ai/dsh-subagent-codex@$TargetVersion"');
+  const bundle = source.indexOf('Get-ImmutableDshPluginSpec $ProjectDirectory "dsh-vibeify-deepseek"');
   const install = source.indexOf('& dsh plugin --profile $ProfileName install', bundle);
+  const add = source.indexOf('add --workspace-root @PackageSpecs');
+  assert.equal(source.match(/add --workspace-root/g)?.length, 1);
+  assert.ok(add > bundle && add < install);
+  assert.match(source, /nodeMajor -eq 24 -and \$nodeMinor -ge 9/);
   assert.ok(restore > 0 && remove > restore && configure > remove && worker > configure && bundle > worker && install > bundle);
   assert.match(source, /\$ProviderMode -ne "deepseek-codex"[\s\S]*?--restore/);
   assert.match(source, /\$ProviderMode -eq "deepseek-codex"[\s\S]*?Configuring DeepSeek leadership/);

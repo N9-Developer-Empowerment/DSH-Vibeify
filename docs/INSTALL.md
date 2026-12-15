@@ -8,9 +8,9 @@ New to the idea? Read [How DSH Vibeify works](HOW_IT_WORKS.md) for the two-surfa
 
 | Platform | Friendly entry point | Evidence status |
 | --- | --- | --- |
-| Apple-silicon macOS 14+ | [Public macOS ZIP](https://dsh-vibeify.ezzye.chatgpt.site/DSH-Vibeify-Installer-macOS.zip) | Verified on a real Mac. |
-| Windows 10/11 | `scripts/Install DSH Vibeify Windows.cmd` in the Windows preview ZIP | Preview until a real Windows installation run passes. |
-| Current desktop Linux | `scripts/install-dsh-vibeify-linux.sh` in the Linux preview ZIP | Preview until representative real Linux installation runs pass. |
+| Apple-silicon macOS 14+ | [Public macOS ZIP](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/download/v0.18.0/DSH-Vibeify-Installer-macOS.zip) | Verified on a real Mac. |
+| Windows 10/11 | [Windows preview ZIP](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/download/v0.18.0/DSH-Vibeify-Installer-Windows.zip), then `Install DSH Vibeify Windows.cmd` | Preview until a real Windows installation run passes. |
+| Current desktop Linux | [Linux preview ZIP](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/download/v0.18.0/DSH-Vibeify-Installer-Linux.zip), then `install-dsh-vibeify-linux.sh` | Preview until representative real Linux installation runs pass. |
 
 The release workflow builds all three ZIP files plus `SHA256SUMS`. The public information site should advertise Windows or Linux as verified only after that platform's real-machine run has passed; source parsing or a macOS simulation is not equivalent evidence. See [Installation and help FAQ](FAQ.md) for current download status, safe platform-warning steps, and a privacy-safe support prompt.
 
@@ -25,7 +25,7 @@ Every installer supports a non-installing check mode: macOS and Linux accept `--
 
 The helper checks Node.js, downloads the public GitHub repository, installs or updates the qualified `@deepseek-ai/dsh` version pinned by this compatibility bundle, installs an immutable Vibeify snapshot, runs non-billing checks, and opens the local Web UI. It never requests an API key or account password. The combined option keeps DeepSeek in the lead and uses ChatGPT-authenticated Codex only for optional bounded work.
 
-If a supported Node.js is missing, the helper opens the official Node.js download page and stops. DSH currently requires Node.js 22.19 or later in the 22.x line, or Node.js 24 or later. Install Node, then run it again.
+If a supported Node.js is missing, the helper opens the official Node.js download page and stops. This release requires Node.js 24.9.0 or later. Install Node, then run it again.
 
 If DSH is already running, the helper asks you to confirm that active work is finished before stopping the verified DSH process. Declining leaves software and profile files unchanged; after confirmation, it installs the update and opens the verified local page. The installer does not print the local access token.
 
@@ -51,7 +51,7 @@ Do not run it with `sudo`. The installer downloads a fresh public repository cop
 | --- | --- | --- | --- |
 | DeepSeek only | `dsh-vibeify-experience` | Native DSH/DeepSeek agent | Add a DeepSeek key under **Settings → Models** |
 | ChatGPT only | `dsh-vibeify` | ChatGPT-authenticated Codex | Complete the official `codex login` browser flow |
-| Both: DeepSeek leads, OpenAI supports | `dsh-vibeify-experience` plus `dsh-vibeify-deepseek` | Native DeepSeek; optional GPT-6.1 Sol worker | Connect DeepSeek under **Settings → Models**; sign in to ChatGPT if you want the worker |
+| Both: DeepSeek leads, OpenAI supports | `dsh-vibeify-experience` plus `dsh-vibeify-deepseek` | Native DeepSeek; optional GPT-6.3 Astra worker | Connect DeepSeek under **Settings → Models**; sign in to ChatGPT if you want the worker |
 
 The provider-neutral package installs only the Vibe browser experience, so it does not replace DSH's native DeepSeek provider or show Codex-only capability controls. The Codex-led package adds the Codex provider, capability settings, progress controls, and bounded DeepSeek delegation. The DeepSeek-led bundle adds a separate preset with the optional native Codex worker; the original Standard preset remains available.
 
@@ -59,16 +59,16 @@ DeepSeek API use and ChatGPT plan usage are separate. Installation itself makes 
 
 ## DeepSeek-led with OpenAI support
 
-The `deepseek-codex` mode uses the provider-neutral magazine plus the optional `dsh-vibeify-deepseek` routing bundle. DeepSeek V4.1 Flash 1017 (`deepseek-flash`) is the lead. GPT-6.1 Sol (`gpt-6.1-sol`) runs only when DeepSeek calls the bounded `subagent_codex` tool, using the existing ChatGPT login. DeepSeek reviews worker evidence and owns the final answer. The original Standard preset remains available; new sessions default to the separate Vibeify DeepSeek preset.
+The `deepseek-codex` mode uses the provider-neutral magazine plus the optional `dsh-vibeify-deepseek` routing bundle. DeepSeek V4.1 Flash 1214 (`deepseek-flash`) is the lead. GPT-6.3 Astra (`gpt-6.3-astra`) runs only when DeepSeek calls the bounded `subagent_codex` tool, using the existing ChatGPT login. DeepSeek reviews worker evidence and owns the final answer. The original Standard preset remains available; new sessions default to the separate Vibeify DeepSeek preset.
 
-From a checked-out 0.17.1 source tree, finish active DSH work, then run:
+From this checked-out source tree, stop DSH after active work finishes and install its pinned runtime before activation:
 
 ```sh
 ./scripts/install-dsh.sh --replace
 ./scripts/activate-vibeify.sh --confirmed-idle --provider deepseek-codex
 ```
 
-The qualified versions are DSH `0.2.1-rc.2` and Codex `0.164.0`. The installer aligns the whole profile, keeps the launcher and profile on one physical bootstrap, and pins the native Codex worker's payload to that qualified Codex version. It backs up settings before changing the default model and preset. Existing private conversations are not submitted or resumed by installation. Use a fresh session to adopt the new preset; existing sessions retain their own composition.
+The qualified versions are DSH `0.2.2-rc.5` and Codex `0.177.4`. The installer aligns the whole profile, keeps the launcher and profile on one physical bootstrap, and pins the native Codex worker's payload to that qualified Codex version. It backs up settings before changing the default model and preset. Existing private conversations are not submitted or resumed by installation. Use a fresh session to adopt the new preset; existing sessions retain their own composition.
 
 The native Codex worker uses `approve-for-me`: workspace-write sandboxing and Codex automatic permission review. It does not use the dangerous sandbox bypass. Human input and protected connected-app requests are unavailable to this unattended worker and fail closed; perform those actions through the lead's normal confirmation flow. The two-worker bound is a routing instruction, not a programmatic quota cap. DeepSeek API usage and ChatGPT usage remain separate.
 
@@ -77,46 +77,38 @@ The native Codex worker uses `approve-for-me`: workspace-write sandboxing and Co
 Requirements:
 
 - macOS 14+ on Apple silicon, Windows 10/11, or a current desktop Linux supported by the official DSH npm route;
-- Node.js 22.19+ in the 22.x line, or Node.js 24+, and npm;
+- Node.js 24.9.0 or later, and npm;
 - Git;
 - a DeepSeek account for a DeepSeek-led mode; ChatGPT sign-in only if you choose the Codex lead or want the optional Codex worker.
 
-The 0.17.1 release uses this qualified compatibility bundle:
+Vibeify 0.18.0 uses this tested combination.
 
-- `@deepseek-ai/dsh` `0.2.1-rc.2` (qualified on 26 October 2026);
-- `@openai/codex` `0.164.0` inside the governed bridge and native worker;
-- DSH Vibeify `0.17.1`.
+- `@deepseek-ai/dsh` `0.2.2-rc.5` (tested on 15 December 2026);
+- `@openai/codex` `0.177.4` inside the governed bridge and native worker;
+- DSH Vibeify `0.18.0`.
 
-The full current release CI is pending. Windows and Linux remain preview until tested on real machines. See the [0.17.1 release note](releases/0.17.1.md) for the available checks and evidence limits.
+The [release notes](releases/0.18.0.md) describe the macOS installer rehearsal and live model tests. Windows and Linux remain previews.
 
-The optional `@deepseek-ai/dsh-subagent-codex` worker uses the native Codex app-server protocol and the profile's ChatGPT sign-in. The qualified package pins its payload to Codex `0.164.0`; the installer aligns it with DSH `0.2.1-rc.2`.
+The optional `@deepseek-ai/dsh-subagent-codex` worker uses the native Codex app-server protocol and the profile's ChatGPT sign-in. The qualified package pins its payload to Codex `0.177.4`; the installer aligns it with DSH `0.2.2-rc.5`.
 
 To add only the provider-neutral Vibe experience to an existing DSH Web
 profile, use the versioned package path:
 
 ```bash
-dsh plugin --profile web add --workspace-root 'github:N9-Developer-Empowerment/DSH-Vibeify#v0.17.1&path:/plugins/dsh-vibeify-experience'
+dsh plugin --profile web add --workspace-root 'github:N9-Developer-Empowerment/DSH-Vibeify#v0.18.0&path:/plugins/dsh-vibeify-experience'
 ```
 
-This keeps native DSH/DeepSeek in the lead. To add optional GPT-6.1 Sol support,
-also install the DeepSeek-led bundle from the same release:
+This installs the provider-neutral magazine alone. For **Both**, use the complete installer or the following commands. They align the runtime, the worker and its Codex package in one profile. Adding the routing package alone skips those steps.
+
+Finish active work and stop the old server before replacing DSH. Sign in to ChatGPT using `codex login` if needed.
 
 ```bash
-dsh plugin --profile web add --workspace-root 'github:N9-Developer-Empowerment/DSH-Vibeify#v0.17.1&path:/plugins/dsh-vibeify-deepseek'
-```
-
-The friendly installer configures the default preset and worker together. Use
-the full developer route below for the complete setup.
-
-Clone and install:
-
-```bash
-git clone https://github.com/N9-Developer-Empowerment/DSH-Vibeify.git
+git clone --branch v0.18.0 https://github.com/N9-Developer-Empowerment/DSH-Vibeify.git
 cd DSH-Vibeify
 ./scripts/install-dsh.sh --replace
 ./scripts/install-vibeify.sh --provider deepseek-codex
 ./scripts/doctor.sh
-dsh web
+dsh --profile web
 ```
 
 Use `--provider deepseek` for DeepSeek only. Use `--provider chatgpt` for the original Codex-led mode after `codex login`. Use `--provider auto` to preserve an installed mode or select from the current account/profile state.
@@ -131,12 +123,12 @@ DSH_PROFILE=my-profile ./scripts/install-vibeify.sh --provider deepseek
 
 Create or open an account at [platform.deepseek.com](https://platform.deepseek.com/). Start DSH, open **Settings → Models**, and enter the DeepSeek credential there. Do not put the key in the repository, command history, screenshots, or support logs.
 
-In both DeepSeek modes, native DSH/DeepSeek is the lead. In `deepseek-codex` mode it may delegate bounded tasks to GPT-6.1 Sol and then review the returned evidence. The worker does not own the final answer.
+In both DeepSeek modes, native DSH/DeepSeek is the lead. In `deepseek-codex` mode it may delegate bounded tasks to GPT-6.3 Astra and then review the returned evidence. The worker does not own the final answer.
 
 ## Connect ChatGPT
 
 ```bash
-npm install --global @openai/codex@latest
+npm install --global @openai/codex@0.177.4
 codex login
 codex login status
 ./scripts/install-vibeify.sh --provider chatgpt
@@ -144,7 +136,7 @@ codex login status
 
 Complete the browser login with the ChatGPT account whose Codex access you want to use. Do not use `--with-api-key`: the bridge deliberately accepts ChatGPT authentication only and removes `OPENAI_API_KEY` and `OPENAI_API_KEY_PATH` from its child process. In `deepseek-codex` mode, this login authorizes the optional one-shot worker; DeepSeek remains the lead.
 
-In DSH, open **Settings → Codex**, choose **Main Codex model** and **Thinking effort**, then **Save selection**. Models come from your signed-in account; only visible models with image support and supported thinking efforts are offered. Use **Reload available models** after an account or availability change. The page distinguishes the saved choice for the next turn from running Codex turns. Saving applies to the next turn in existing and new chats without interrupting active work. Luna Max remains the initial default in ChatGPT-only mode. This page selects the lead only in that Codex-led mode; it does not change the fixed GPT-6.1 Sol worker model in DeepSeek-led mode. Legacy Efficient, Balanced, Frontier and Maximum settings still resolve for compatibility; duplicate preset cards are no longer shown.
+In ChatGPT-only mode, open **Settings → Codex**, choose **Main Codex model** and **Thinking effort**, then **Save selection**. Models come from your signed-in account; only visible models with image support and supported thinking efforts are offered. For Astra, choose **GPT-6.3 Astra** and a fixed effort your account offers. The picker filters out unsupported modes, including persistent reasoning. Use **Reload available models** after an account or availability change. The page distinguishes the saved choice for the next turn from running Codex turns. Saving applies to the next turn in existing and new chats without interrupting active work. Luna Max remains the initial default in ChatGPT-only mode. This page selects the lead only in that Codex-led mode; it does not change the fixed GPT-6.3 Astra worker model in DeepSeek-led mode. Legacy Efficient, Balanced, Frontier and Maximum settings still resolve for compatibility; duplicate preset cards are no longer shown.
 
 ## Add optional image-source keys
 
@@ -192,7 +184,7 @@ Open **Settings → Updates** in DSH to check three independent versions:
 
 The check is read-only, uses fixed public release URLs, caches successful results for six hours, and changes nothing. A newer Codex release is shown as **compatibility check pending** until a Vibeify release pins it; this prevents an untested agent upgrade being presented as safe.
 
-Choose the platform-appropriate updater or download and run the current friendly installer again. The macOS helper asks for idle confirmation before changing the global DSH runtime or profile. After confirmation it stops only the verified DSH web process, installs and checks the update, then opens the authenticated local page. Windows and Linux preview installers stop before changing software or profile files while DSH is running; finish active work, close DSH, and rerun the installer. Developers can run:
+Choose the platform-appropriate updater or download and run the current friendly installer again. The macOS helper asks for idle confirmation before changing the global DSH runtime or profile. After confirmation it stops only the verified DSH web process, installs and checks the update, then opens the authenticated local page. Windows and Linux preview installers stop before changing software or profile files while DSH is running; finish active work, close DSH, and rerun the installer. Developers can finish active work, stop DSH, then run:
 
 ```bash
 git pull --ff-only
@@ -201,7 +193,7 @@ git pull --ff-only
 ./scripts/doctor.sh
 ```
 
-`install-vibeify.sh` packages the checkout into a content-addressed snapshot before adding it to the DSH profile. This prevents an editable checkout from changing files underneath a running process.
+`install-vibeify.sh` packages the checkout into a content-addressed snapshot before adding it to the DSH profile. On an upgrade from a supported older DSH runtime, it keeps backups of the profile manifest, lockfile and installed dependency graph so a stale session scope cannot survive. The existing lockfile guides the new installation. To roll back a failed upgrade, stop the web service, restore the previous DSH runtime and move the previous package manifest, lockfile and module graph back into place. The profile’s sessions and account data stay in the DSH data directory.
 
 Finish active work before activation. After explicit authorization:
 

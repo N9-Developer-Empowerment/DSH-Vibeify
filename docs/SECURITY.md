@@ -6,7 +6,7 @@ The provider-neutral package does not handle credentials or change DSH's native 
 
 The Codex bridge and native Codex worker require ChatGPT login and refuse API-key authentication. They remove OpenAI and DeepSeek API-key variables before launching a Codex child. DeepSeek credentials remain owned by DSH's native provider and are checked only when a DeepSeek route is used.
 
-ChatGPT-only mode uses the user's Codex subscription route, subject to the user's plan limits and OpenAI's applicable terms; it does not convert subscription usage into API billing. In the Both mode, native DeepSeek remains the lead and may use GPT-6.1 Sol as a one-shot worker. DeepSeek reviews the returned evidence. DeepSeek API and ChatGPT usage are separate.
+ChatGPT-only mode uses the user's Codex subscription route, subject to the user's plan limits and OpenAI's applicable terms; it does not convert subscription usage into API billing. In the Both mode, native DeepSeek remains the lead and may use GPT-6.3 Astra as a one-shot worker. DeepSeek reviews the returned evidence. DeepSeek API and ChatGPT usage are separate.
 
 ## Approvals
 
@@ -44,9 +44,9 @@ The Codex-led bridge has its own connected-app confirmation behavior. Full local
 
 `model-routing-policy.json` records dated pricing assumptions. Prices and model availability can change. Vibeify must refresh the live DSH catalogue before making a cost claim and state that DeepSeek charges are separate. No mode promises lower total cost or identical quality on every task.
 
-In Codex-led mode, Codex retains planning, judgment, integration, and final response while eligible bounded execution may go to DeepSeek. In DeepSeek-led mode, the DeepSeek lead may route a bounded task to the GPT-6.1 Sol worker and reviews its evidence. A worker's report alone is not proof of completion. The prompt's two-worker limit is policy guidance, not an enforced technical quota.
+In Codex-led mode, Codex retains planning, judgment, integration, and final response while eligible bounded execution may go to DeepSeek. In DeepSeek-led mode, the DeepSeek lead may route a bounded task to the GPT-6.3 Astra worker and reviews its evidence. A worker's report alone is not proof of completion. The prompt's two-worker limit is policy guidance, not an enforced technical quota.
 
-ChatGPT-only mode lets the reader choose a signed-in lead model and supported thinking effort in Settings → Codex. The DeepSeek-led mode uses GPT-6.1 Sol as the optional specialist worker; it does not replace the main model selection or transfer lead responsibility.
+ChatGPT-only mode lets the reader choose a signed-in lead model and supported thinking effort in Settings → Codex. The DeepSeek-led mode uses GPT-6.3 Astra as the optional specialist worker; it does not replace the main model selection or transfer lead responsibility.
 
 ## Secrets and logs
 

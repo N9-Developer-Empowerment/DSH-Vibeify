@@ -76,8 +76,8 @@ clear
 printf '╭──────────────────────────────────────────────╮\n'
 printf '│          Install or update DSH Vibeify       │\n'
 printf '╰──────────────────────────────────────────────╯\n'
-printf '\nThis helper downloads open-source code from GitHub, installs the latest\n'
-printf 'official DeepSeek Harness release, adds Vibeify, checks it, and opens it.\n'
+printf '\nThis helper downloads open-source code from GitHub, installs the tested\n'
+printf 'DeepSeek Harness release, adds Vibeify, checks it, and opens it.\n'
 printf 'No account password or API key is requested by this installer.\n'
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
@@ -87,15 +87,15 @@ for command_name in curl unzip npm node; do
   if ! command -v "$command_name" >/dev/null 2>&1; then
     if [[ "$command_name" == "node" || "$command_name" == "npm" ]]; then
       open "https://nodejs.org/en/download"
-      fail "Node.js 22 or newer is needed. Its official download page has been opened; install it, then run this helper again."
+      fail "Node.js 24.9.0 or newer is needed. Its official download page has been opened; install it, then run this helper again."
     fi
     fail "$command_name is missing from this Mac."
   fi
 done
 
-if ! node -e 'const [major,minor]=process.versions.node.split(".").map(Number);process.exit((major===22&&minor>=19)||major>=24?0:1)'; then
+if ! node -e 'const [major,minor]=process.versions.node.split(".").map(Number);process.exit((major===24&&minor>=9)||major>24?0:1)'; then
   open "https://nodejs.org/en/download"
-  fail "DSH needs Node.js 22.19 or later in the 22.x line, or Node.js 24 or later; this Mac has $(node --version)."
+  fail "DSH needs Node.js 24.9.0 or later; this Mac has $(node --version)."
 fi
 
 temporary_directory="$(mktemp -d -t dsh-vibeify-download.XXXXXX)"
@@ -166,7 +166,8 @@ fi
 if [[ "$account_choice" == "2" || "$account_choice" == "3" ]]; then
   if ! command -v codex >/dev/null 2>&1; then
     say "Installing the official Codex command so ChatGPT can be connected..."
-    npm install --global @openai/codex@latest || fail "Codex could not be installed. The FAQ explains safe npm permission fixes."
+    codex_version="$(node -p "require(process.argv[1]).dependencies['@openai/codex']" "$project_directory/plugins/dsh-vibeify/package.json")"
+    npm install --global "@openai/codex@$codex_version" || fail "Codex could not be installed. The FAQ explains safe npm permission fixes."
   fi
   if [[ "$(codex login status 2>&1 || true)" != *"Logged in using ChatGPT"* ]]; then
     say "Your browser will open for ChatGPT sign-in. Return here when it finishes."

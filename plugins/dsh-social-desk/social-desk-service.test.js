@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { apply } from "./index.js";
+import { apply } from "./host.js";
 import { createSocialDeskService } from "./social-desk-service.js";
 
 const oldQueue = Object.freeze({

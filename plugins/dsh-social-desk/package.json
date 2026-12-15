@@ -1,6 +1,6 @@
 {
   "name": "dsh-social-desk",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Local, reviewed social publishing queue for DSH Vibeify.",
   "type": "module",
   "main": "index.js",
@@ -12,6 +12,7 @@
     ".codex-plugin",
     "channel-registry.js",
     "cordis.patch.yml",
+    "host.js",
     "index.js",
     "official-connectors.js",
     "settings.js",
@@ -21,7 +22,7 @@
     "social-rpc.js"
   ],
   "scripts": {
-    "check": "node --check index.js && node --check channel-registry.js && node --check official-connectors.js && node --check settings.js && node --check social-desk-service.js && node --check social-queue-store.js && node --check social-rpc.js",
+    "check": "node --check index.js && node --check host.js && node --check channel-registry.js && node --check official-connectors.js && node --check settings.js && node --check social-desk-service.js && node --check social-queue-store.js && node --check social-rpc.js",
     "test": "node --test *.test.js"
   },
   "keywords": [
@@ -48,12 +49,12 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/cordis": "4.0.5",
-    "@deepseek-ai/dsh-credentials": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-settings": "0.2.1-rc.2",
-    "@deepseek-ai/schemastery": "3.18.5"
+    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/dsh-credentials": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-settings": "0.2.2-rc.5",
+    "@deepseek-ai/schemastery": "3.19.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24.9.0"
   }
 }

@@ -56,6 +56,7 @@ const requiredFiles = [
   "plugins/dsh-visuals/visual-service.js",
   "plugins/dsh-social-desk/package.json",
   "plugins/dsh-social-desk/index.js",
+  "plugins/dsh-social-desk/host.js",
   "plugins/dsh-social-desk/social-desk-service.js",
   "scripts/Install DSH Vibeify.command",
   "scripts/Install DSH Vibeify.ps1",
@@ -72,14 +73,15 @@ const requiredFiles = [
 for (const relativePath of requiredFiles) await checkFile(relativePath);
 
 const governedPackage = await readJson("plugins/dsh-vibeify/package.json");
+const deepseekPackage = await readJson("plugins/dsh-vibeify-deepseek/package.json");
 const neutralPackage = await readJson("plugins/dsh-vibeify-experience/package.json");
 const visualPackage = await readJson("plugins/dsh-visuals/package.json");
 const socialPackage = await readJson("plugins/dsh-social-desk/package.json");
 if (governedPackage && neutralPackage) {
-  if (governedPackage.version === neutralPackage.version) {
+  if (governedPackage.version === neutralPackage.version && deepseekPackage?.version === governedPackage.version) {
     console.log(`OK   package versions agree at ${governedPackage.version}`);
   } else {
-    failures.push("the governed and provider-neutral package versions differ");
+    failures.push("the Vibeify package versions differ");
     console.log("FAIL package versions differ");
   }
   if (governedPackage.dsh?.bundle?.patch && neutralPackage.dsh?.bundle?.patch) {
@@ -112,6 +114,7 @@ for (const relativePath of [
   "plugins/dsh-visuals/visual-rpc.js",
   "plugins/dsh-visuals/visual-service.js",
   "plugins/dsh-social-desk/index.js",
+  "plugins/dsh-social-desk/host.js",
   "plugins/dsh-social-desk/channel-registry.js",
   "plugins/dsh-social-desk/official-connectors.js",
   "plugins/dsh-social-desk/settings.js",

@@ -115,6 +115,7 @@ for (const relativePath of [
   "plugins/dsh-vibeify-experience/client.js",
   "plugins/dsh-visuals/index.js",
   "plugins/dsh-visuals/settings.js",
+  "plugins/dsh-visuals/local-rpc.js",
   "plugins/dsh-visuals/visual-rpc.js",
   "plugins/dsh-visuals/visual-service.js",
   "plugins/dsh-social-desk/index.js",

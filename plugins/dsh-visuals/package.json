@@ -1,6 +1,6 @@
 {
   "name": "dsh-visuals",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Optional, provenance-preserving public image search for DSH Vibeify.",
   "type": "module",
   "main": "index.js",
@@ -15,11 +15,12 @@
     "image-generation.js",
     "settings.js",
     "skills",
+    "local-rpc.js",
     "visual-rpc.js",
     "visual-service.js"
   ],
   "scripts": {
-    "check": "node --check index.js && node --check image-generation.js && node --check settings.js && node --check visual-rpc.js && node --check visual-service.js",
+    "check": "node --check index.js && node --check image-generation.js && node --check settings.js && node --check local-rpc.js && node --check visual-rpc.js && node --check visual-service.js",
     "test": "node --test *.test.js"
   },
   "keywords": [

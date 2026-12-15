@@ -7,18 +7,19 @@ function reply(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-async function handleRequest(ctx, channel, handler, req, res) {
+// DSH 0.3 authenticates a required route before dispatch and supplies its peer.
+// Keep local-only and body-size restrictions here for every settings channel.
+async function handleRequest(channel, handler, req, res, peer, endpoints) {
   const address = req.socket?.remoteAddress;
   const loopback = address === "::1" || address === "127.0.0.1" || address === "::ffff:127.0.0.1";
-  const rejection = loopback ? ctx.connection.requestRejection(req) : 403;
-  if (rejection !== undefined) {
-    res.writeHead(rejection, { "cache-control": "no-store" });
-    res.end(rejection === 401 ? "unauthorized" : "forbidden");
+  if (!loopback || peer?.signal?.aborted !== false) {
+    res.writeHead(loopback ? 401 : 403, { "cache-control": "no-store" });
+    res.end(loopback ? "unauthorized" : "forbidden");
     return;
   }
   const pathname = new URL(req.url ?? "/", "http://dsh.internal").pathname;
   const endpoint = pathname.startsWith(`${channel}/`) ? pathname.slice(channel.length + 1) : "";
-  if (req.method !== "POST" || !/^[A-Za-z0-9_$.-]+$/.test(endpoint)) {
+  if (req.method !== "POST" || !/^[A-Za-z0-9_$.-]+$/.test(endpoint) || (endpoints && !endpoints.has(endpoint))) {
     reply(res, 404, { error: "not-found" });
     return;
   }
@@ -49,23 +50,22 @@ async function handleRequest(ctx, channel, handler, req, res) {
   }
   const abort = new AbortController();
   res.once("close", () => { if (!res.writableEnded) abort.abort(); });
+  const signal = AbortSignal.any([abort.signal, peer.signal]);
+  if (signal.aborted) return reply(res, 401, { error: "unauthorized" });
   const result = message.method === endpoint
-    ? await handler(endpoint, message.payload, abort.signal)
+    ? await handler(endpoint, message.payload, signal)
     : error("gateway/bad-request", "The request method did not match its endpoint.");
   if (!res.writableEnded && !res.destroyed) reply(res, 200, { type: "server-response", rpcId: message.rpcId, result });
 }
 
-export function registerLocalRpc(ctx, channel, handler) {
-  // Current HostConnectionService.rpc.handle reaches an undeclared webServer
-  // property in the provider context. Register the same authenticated envelope
-  // directly through the webServer service until that host defect is fixed.
+export function registerLocalRpc(ctx, channel, handler, { endpoints } = {}) {
   ctx.effect(() => ctx.webServer.register({
     kind: "prefix",
     path: channel,
-    handler: async (req, res) => {
-      try { await handleRequest(ctx, channel, handler, req, res); }
+    auth: "required",
+    handler: async (req, res, peer) => {
+      try { await handleRequest(channel, handler, req, res, peer, endpoints); }
       catch { if (!res.writableEnded && !res.destroyed) reply(res, 500, { error: "service-failed" }); }
     },
   }), `Vibeify: authenticated local RPC ${channel}`);
 }
-

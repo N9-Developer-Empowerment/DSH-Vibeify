@@ -4,6 +4,9 @@ import path from "node:path";
 import process from "node:process";
 import { spawnSync } from "node:child_process";
 
+import { checkNode } from "./check-node-version.mjs";
+
+checkNode();
 const repositoryRoot = path.resolve(process.argv[2] || path.join(import.meta.dirname, ".."));
 const failures = [];
 
@@ -66,6 +69,7 @@ const requiredFiles = [
   "scripts/configure-deepseek-lead.mjs",
   "scripts/align-profile-versions.mjs",
   "scripts/check-profile-runtime.mjs",
+  "scripts/check-node-version.mjs",
   "scripts/dsh-web-readiness.mjs",
   "scripts/validate-package-archive.mjs",
 ];
@@ -124,6 +128,7 @@ for (const relativePath of [
   "scripts/validate-package-archive.mjs",
   "scripts/align-profile-versions.mjs",
   "scripts/check-profile-runtime.mjs",
+  "scripts/check-node-version.mjs",
   "scripts/dsh-web-readiness.mjs",
 ]) {
   checkJavaScript(relativePath);

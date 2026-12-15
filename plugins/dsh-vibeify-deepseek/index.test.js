@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { apply, inject, ROUTING_POLICY } from "./index.js";
 
-const fixture = new URL("./test-fixtures/standard-0.2.2-rc.5.patch.yml", import.meta.url);
+const fixture = new URL("./test-fixtures/standard-0.3.0-rc.2.patch.yml", import.meta.url);
 let anchor = process.env.DSH_RUNTIME_ANCHOR;
 if (!anchor) {
   try { anchor = `${execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim()}/@deepseek-ai/dsh/package.json`; }
@@ -17,7 +17,7 @@ try {
   if (anchor) {
     const candidate = createRequire(anchor);
     const runtime = candidate(anchor);
-    if (runtime.name === "@deepseek-ai/dsh" && runtime.version === "0.2.2-rc.5") runtimeRequire = candidate;
+    if (runtime.name === "@deepseek-ai/dsh" && runtime.version === "0.3.0-rc.2") runtimeRequire = candidate;
   }
 } catch { /* Runtime is not installed or is a different version. */ }
 
@@ -48,16 +48,16 @@ test("preset tracks the qualified upstream standard and keeps Vibeify tool bound
     .replace("id: standard\n        order: 1", "id: vibeify-deepseek\n        order: 0")
     .replace("          - id: agent-instructions\n", "          - id: vibeify-deepseek-policy\n            name: dsh-vibeify-deepseek\n          - id: agent-instructions\n")
     .replace("              - id: workflow-ptc\n", "              - id: tool-subagent-codex\n                name: '@deepseek-ai/dsh-tool-subagent'\n                config:\n                  provider: codex\n                  toolName: subagent_codex\n                  backgroundMode: one-shot\n                  maxDepth: provider-managed\n              - id: workflow-ptc\n");
-  // Keep the same tools as Vibeify's prior preset. Upstream expanded its
-  // Standard preset to mount office and package manager tools on rc5.
+  // DSH 0.3 adds Cordis and document tools to Standard. Neither is part
+  // of Vibeify's approved agent tool set. Preserve the prior boundaries.
   const preserved = expected
-    .replace("            config:\n              # Set false to drop the apply_patch tool beside edit.\n              applyPatch: false\n", "")
+    .replace("          - id: tool-cordis\n            name: '@deepseek-ai/dsh-tool-cordis'\n", "")
     .replace(/            config:\n              customSkillDirs:\n                - !!js [^\n]+\n/, "")
     .replace("                config:\n                  interrupt: false\n", "")
-    .replace("          - id: tool-office\n            name: '@deepseek-ai/dsh-tool-office'\n", "")
+    .replace("          - id: tool-document\n            name: '@deepseek-ai/dsh-tool-document'\n", "")
     .replace('            disabled: !!js "!ctx.get(\'profileContext\')"', "            disabled: true");
   assert.equal(patch, prefix + preserved);
-  assert.doesNotMatch(patch, /tool-subagent-control\/list-agents|modelSelectionSettings|tool-office/);
+  assert.doesNotMatch(patch, /tool-subagent-control\/list-agents|modelSelectionSettings|tool-document|tool-cordis/);
 });
 
 test("qualified runtime has fixed known section orders", async (t) => {
@@ -89,7 +89,7 @@ test("prompt section is scoped to the active agent and registers disposal with c
 
 test("published package contains the runtime files and exact prompt peer", async () => {
   const manifest = JSON.parse(await readFile(new URL("./package.json", import.meta.url), "utf8"));
-  assert.equal(manifest.peerDependencies["@deepseek-ai/dsh-system-prompt"], "0.2.2-rc.5");
+  assert.equal(manifest.peerDependencies["@deepseek-ai/dsh-system-prompt"], "0.3.0-rc.2");
   const [info] = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: new URL(".", import.meta.url), encoding: "utf8" }));
   assert.deepEqual(info.files.map((entry) => entry.path).sort(), ["cordis.patch.yml", "index.js", "package.json"]);
 });

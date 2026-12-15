@@ -107,7 +107,7 @@ test("Windows restores owned defaults and installs the qualified worker before i
   const add = source.indexOf('add --workspace-root @PackageSpecs');
   assert.equal(source.match(/add --workspace-root/g)?.length, 1);
   assert.ok(add > bundle && add < install);
-  assert.match(source, /nodeMajor -eq 24 -and \$nodeMinor -ge 9/);
+  assert.match(source, /check-node-version\.mjs/);
   assert.ok(restore > 0 && remove > restore && configure > remove && worker > configure && bundle > worker && install > bundle);
   assert.match(source, /\$ProviderMode -ne "deepseek-codex"[\s\S]*?--restore/);
   assert.match(source, /\$ProviderMode -eq "deepseek-codex"[\s\S]*?Configuring DeepSeek leadership/);

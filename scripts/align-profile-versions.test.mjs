@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("./align-profile-versions.mjs", import.meta.url));
 const qualified = JSON.parse(readFileSync(new URL("../plugins/dsh-vibeify/package.json", import.meta.url), "utf8")).peerDependencies["@deepseek-ai/dsh-agent"];
-const framework = ["4.1.0", "3.19.0"];
+const framework = ["4.2.1", "3.20.1"];
 
 test("web profiles own both runtime bundles so agent scopes cannot fall back to another installation", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "vibeify-scope-"));
@@ -30,7 +30,7 @@ test("web profiles own both runtime bundles so agent scopes cannot fall back to 
     "dsh-app-boot": {},
     "cordis": { name: "@deepseek-ai/cordis", version: "4.0.8" },
     "schemastery": { name: "@deepseek-ai/schemastery", version: "3.18.8" },
-    "cordis-plugin-include": { name: "@deepseek-ai/cordis-plugin-include", version: "1.1.0" },
+    "cordis-plugin-include": { name: "@deepseek-ai/cordis-plugin-include", version: "1.2.1" },
     "dsh-agent-preset-registry": { peerDependencies: { "@deepseek-ai/dsh-agent": qualified } },
     "dsh-agent": { peerDependencies: { "@deepseek-ai/dsh-scope": qualified } },
     "dsh-scope": { dependencies: { "@deepseek-ai/dsh-session": qualified } },
@@ -117,7 +117,7 @@ test("transitive runtime alignment preserves independent DSH versions and fails 
     "schemastery": { name: "@deepseek-ai/schemastery", version: framework[1] },
     "dsh-base": {},
     "dsh-web-app": {},
-    "cordis-plugin-include": { name: "@deepseek-ai/cordis-plugin-include", version: "1.1.0" },
+    "cordis-plugin-include": { name: "@deepseek-ai/cordis-plugin-include", version: "1.2.1" },
     "dsh-agent-preset-registry": { peerDependencies: { "@deepseek-ai/dsh-agent": qualified } },
   })) {
     const folder = join(runtime, "node_modules", "@deepseek-ai", name);
@@ -156,7 +156,7 @@ test("independent framework pins and private profile configuration survive align
 });
 
 
-test("rc2 profile upgrades to rc5 without keeping retired packages or independent pin changes", async (t) => {
+test("0.2.1 profile upgrades to the qualified version without keeping retired packages or independent pin changes", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "vibeify-upgrade-"));
   t.after(async () => (await import("node:fs/promises")).rm(directory, { recursive: true, force: true }));
   const path = join(directory, "package.json");
@@ -186,7 +186,7 @@ test("rc2 profile upgrades to rc5 without keeping retired packages or independen
   const updated = JSON.parse(await readFile(path, "utf8"));
   for (const name of ["dsh-base", "dsh-web-app", "dsh-subagent-codex"]) assert.equal(updated.dependencies["@deepseek-ai/" + name], qualified);
   for (const name of retired) assert.equal(updated.dependencies["@deepseek-ai/" + name], undefined);
-  assert.equal(updated.dependencies["@deepseek-ai/cordis-plugin-include"], "1.1.0");
+  assert.equal(updated.dependencies["@deepseek-ai/cordis-plugin-include"], "1.2.1");
   assert.equal(updated.dependencies["private-plugin"], "file:private.tgz");
   assert.equal(updated.pnpm.overrides["@deepseek-ai/cordis"], framework[0]);
   assert.equal(updated.pnpm.overrides["@deepseek-ai/schemastery"], framework[1]);
@@ -225,7 +225,7 @@ test("upgrading an installed web profile backs up the old module graph and keeps
     "dsh-app-boot": {},
     "cordis": { name: "@deepseek-ai/cordis", version: framework[0] },
     "schemastery": { name: "@deepseek-ai/schemastery", version: framework[1] },
-    "cordis-plugin-include": { name: "@deepseek-ai/cordis-plugin-include", version: "1.1.0" },
+    "cordis-plugin-include": { name: "@deepseek-ai/cordis-plugin-include", version: "1.2.1" },
   };
   await writeFile(anchor, JSON.stringify({ name: "@deepseek-ai/dsh", version: qualified }));
   for (const [name, manifest] of Object.entries(manifests)) {
@@ -242,4 +242,42 @@ test("upgrading an installed web profile backs up the old module graph and keeps
   await writeFile(join(oldGraph, "new-scope.marker"), "new scope identity");
   assert.match(execFileSync(process.execPath, [script, path, anchor], { encoding: "utf8" }), /Aligned 0/);
   assert.equal(await readFile(join(oldGraph, "new-scope.marker"), "utf8"), "new scope identity");
+});
+
+test("0.2.2-rc.5 profiles retire replaced DSH packages without losing the Codex extension or custom settings", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "vibeify-dsh03-"));
+  t.after(async () => (await import("node:fs/promises")).rm(directory, { recursive: true, force: true }));
+  const file = join(directory, "package.json");
+  const previous = "0.2.2-rc.5";
+  const retired = ["client-ui-settings-plugin-inventory", "client-ui-settings-plugins", "tool-executor-native", "tool-executor-ptc", "tool-office", "tool-working-directory"];
+  const oldPins = Object.fromEntries(retired.map(name => ["@deepseek-ai/dsh-" + name, previous]));
+  const original = {
+    dependencies: {
+      "@deepseek-ai/dsh-base": previous, "@deepseek-ai/dsh-web-app": previous,
+      "@deepseek-ai/dsh-subagent-codex": previous, ...oldPins,
+      "custom": "file:keep.tgz",
+    },
+    devDependencies: { "@deepseek-ai/dsh-tool-office": "custom-version" },
+    pnpm: { overrides: { ...oldPins, "@deepseek-ai/cordis": "4.1.0", "@deepseek-ai/schemastery": "3.19.0",
+      "@deepseek-ai/cordis-plugin-include": "1.1.0", "@deepseek-ai/dsh-subagent-codex>@openai/codex": "0.177.4" } },
+    dsh: { profile: { bundles: ["@deepseek-ai/dsh-web-app", "custom"], setting: "unchanged" } },
+  };
+  await writeFile(file, JSON.stringify(original));
+  execFileSync(process.execPath, [script, file]);
+  const result = JSON.parse(await readFile(file));
+  for (const name of Object.keys(oldPins)) {
+    assert.equal(result.dependencies[name], undefined, name);
+    assert.equal(result.pnpm.overrides[name], undefined, name);
+  }
+  assert.equal(result.dependencies["@deepseek-ai/dsh-subagent-codex"], "0.3.0-rc.2");
+  assert.equal(result.pnpm.overrides["@deepseek-ai/dsh-subagent-codex>@openai/codex"], "0.177.4");
+  assert.equal(result.pnpm.overrides["@deepseek-ai/cordis"], "4.2.1");
+  assert.equal(result.pnpm.overrides["@deepseek-ai/schemastery"], "3.20.1");
+  assert.equal(result.pnpm.overrides["@deepseek-ai/cordis-plugin-include"], "1.2.1");
+  assert.equal(result.dependencies.custom, "file:keep.tgz");
+  assert.deepEqual(result.devDependencies, original.devDependencies);
+  assert.deepEqual(result.dsh, original.dsh);
+  assert.deepEqual(JSON.parse(await readFile(file + ".vibeify-pre-dsh-0.3.0-rc.2-backup")), original);
+  execFileSync(process.execPath, [script, file]);
+  assert.deepEqual(JSON.parse(await readFile(file)), result);
 });

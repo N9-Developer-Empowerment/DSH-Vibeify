@@ -4,11 +4,11 @@
 
 DSH Vibeify is an open-source, local magazine for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It gives AI work a visual, content-first home: use DeepSeek, ChatGPT, or both; keep Chat for control; and share only the finished article you choose.
 
-**Vibeify 0.18.0** brings [DeepSeek V4.1 Flash 1214](https://api-docs.deepseek.com/news/news261214/) and [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) to the magazine. Choose **Both** to have DeepSeek lead, send a focused task to Astra when useful, check the result and write the answer. ChatGPT-only users can choose Astra in **Settings → Codex** when their account offers it. [Read the release notes](docs/releases/0.18.0.md) or [upgrade Vibeify](docs/INSTALL.md#deepseek-led-with-openai-support).
+**Vibeify 0.18.1** upgrades DeepSeek Harness to [0.3.0-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/v0.3.0-rc.2). It keeps [DeepSeek V4.1 Flash 1214](https://api-docs.deepseek.com/news/news261214/) and [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) available in the magazine. Choose **Both** to have DeepSeek lead, send a focused task to Astra when useful, check the result and write the answer. ChatGPT-only users can choose Astra in **Settings → Codex** when their account offers it. [Read the release notes](docs/releases/0.18.1.md) or [upgrade Vibeify](docs/INSTALL.md#deepseek-led-with-openai-support).
 
 [![Watch the real DSH Vibeify welcome edition and finished walkthrough](docs/assets/dsh-vibeify-magazine-social.png)](https://youtu.be/jda4uplWsiI)
 
-[Release 0.18.0](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/tag/v0.18.0) · [Source tag](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/tree/v0.18.0) · [Download release assets](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/tag/v0.18.0) · [Watch the finished walkthrough](https://youtu.be/jda4uplWsiI) · [See how it works](docs/HOW_IT_WORKS.md) · [Get installation help](docs/FAQ.md) · [Email Vibeify](mailto:info@codingforjustice.org.uk)
+[Release 0.18.1](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/tag/v0.18.1) · [Source tag](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/tree/v0.18.1) · [Previous 0.18.0 notes and downloads](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/tag/v0.18.0) · [Watch the finished walkthrough](https://youtu.be/jda4uplWsiI) · [See how it works](docs/HOW_IT_WORKS.md) · [Get installation help](docs/FAQ.md) · [Email Vibeify](mailto:info@codingforjustice.org.uk)
 
 The real 2:24 demonstration opens Vibe with content, turns a Chat request into a visual card, uses an explicit Update, then previews one article privately before optional publication. [Watch it on YouTube.](https://youtu.be/jda4uplWsiI)
 
@@ -101,14 +101,16 @@ It does not switch provider mode without telling you, send your images elsewhere
 
 ### I want to try it
 
-For the verified Apple-silicon macOS route, [download the installer](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/download/v0.18.0/DSH-Vibeify-Installer-macOS.zip), unzip it, and open **Install DSH Vibeify.command**. It installs or updates DSH and Vibeify, lets you choose DeepSeek only, ChatGPT only, DeepSeek with OpenAI support, or later, runs checks, and opens DSH. It never asks for an API key.
+Check `node --version` before updating. DSH 0.3 requires Node.js 24.22.3 or newer on the 24.x line, or 26.13.1 or later. Node.js 25 is unsupported. Finish any running tasks first.
+
+For the verified Apple-silicon macOS route, [download the installer](https://github.com/N9-Developer-Empowerment/DSH-Vibeify/releases/download/v0.18.1/DSH-Vibeify-Installer-macOS.zip), unzip it, and open **Install DSH Vibeify.command**. It installs or updates DSH and Vibeify, lets you choose DeepSeek only, ChatGPT only, DeepSeek with OpenAI support, or later, runs checks, and opens DSH. It never asks for an API key.
 
 The repository also contains friendly **Windows** and **Linux** preview installers. They use the same public-source, immutable-package, provider-choice, non-billing-check, and do-not-interrupt-active-work contract. They will remain visibly labelled preview until the complete path has passed on real Windows and representative Linux machines; a Mac-only test is not treated as cross-platform evidence. See [Installation](docs/INSTALL.md) for the current downloads and [Installation and help FAQ](docs/FAQ.md) for check-only mode and private, free-chat troubleshooting.
 
-For the developer route, install Git and Node.js 24.9.0 or later. Finish active work and stop the existing DSH server before changing the runtime.
+For the developer route, install Git and a supported Node.js version. Stop the existing DSH server before changing the runtime.
 
 ```bash
-git clone --branch v0.18.0 https://github.com/N9-Developer-Empowerment/DSH-Vibeify.git
+git clone --branch v0.18.1 https://github.com/N9-Developer-Empowerment/DSH-Vibeify.git
 cd DSH-Vibeify
 ./scripts/install-dsh.sh --replace
 ./scripts/install-vibeify.sh --provider deepseek-codex # DeepSeek leads, optional GPT-6.3 Astra worker
@@ -207,9 +209,9 @@ DSH-Vibeify/
 
 The bridge currently pins:
 
-- `@deepseek-ai/dsh` `0.2.2-rc.5`
+- `@deepseek-ai/dsh` `0.3.0-rc.2`
 - `@openai/codex` `0.177.4` inside the governed bridge and native worker
-- DSH Vibeify `0.18.0`
+- DSH Vibeify `0.18.1`
 
 Before changing authentication, approvals, routing, image transfer, external actions, or provider behavior, read [Architecture](docs/ARCHITECTURE.md), [Security and billing](docs/SECURITY.md), [Contributing](CONTRIBUTING.md), and [AGENTS.md](AGENTS.md).
 

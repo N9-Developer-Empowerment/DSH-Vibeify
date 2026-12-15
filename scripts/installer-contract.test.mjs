@@ -28,7 +28,7 @@ test("macOS and Linux installers provide a non-installing download check", async
     assert.match(source, /--check/);
     assert.match(source, /installer-self-check\.mjs/);
     assert.match(source, /Nothing was installed, no profile changed, and no model was called/);
-    assert.match(source, /major===24&&minor>=9/);
+    assert.match(source, /check-node-version\.mjs/);
     assert.match(source, /chat\.deepseek\.com/);
     assert.match(source, /chatgpt\.com/);
     assert.match(source, /gemini\.google\.com/);
@@ -75,4 +75,25 @@ test("detached starter strips OpenAI API-key fallbacks", async () => {
   assert.match(source, /127\.0\.0\.1|--host/);
   assert.match(source, /DSH profile name is invalid/);
   assert.match(source, /DSH port is invalid/);
+});
+
+test("every installer checks the DSH Node engine range before stopping or updating the runtime", async () => {
+  const { supportsNode } = await import("./check-node-version.mjs");
+  for (const version of ["24.22.3", "24.24.0", "26.13.1", "26.14.0", "27.0.0"])
+    assert.equal(supportsNode(version), true, version);
+  for (const version of ["22.24.0", "24.13.0", "24.22.2", "25.9.0", "26.13.0", "26.10.1", "26.13.1-rc.0", "unavailable"])
+    assert.equal(supportsNode(version), false, version);
+  for (const pkg of ["dsh-vibeify", "dsh-vibeify-experience", "dsh-vibeify-deepseek", "dsh-visuals", "dsh-social-desk"])
+    assert.equal(JSON.parse(await read("plugins/" + pkg + "/package.json")).engines.node, "^24.22.3 || >=26.13.1");
+  for (const [entry, marker] of [
+    ["Install DSH Vibeify.command", "if ! command -v lsof"],
+    ["Install DSH Vibeify.ps1", "$TargetVersion ="],
+    ["install-dsh-vibeify-linux.sh", "qualified_pnpm_version="],
+    ["install-dsh.sh", "npm install --global"],
+    ["install-vibeify.sh", "align-profile-versions.mjs"],
+  ]) {
+    const source = await read("scripts/" + entry);
+    const guard = source.indexOf("check-node-version.mjs");
+    assert.ok(guard >= 0 && guard < source.indexOf(marker), entry);
+  }
 });

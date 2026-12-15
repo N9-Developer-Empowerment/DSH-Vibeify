@@ -12,7 +12,7 @@ const installerUnderTest = process.env.DSH_VIBEIFY_INSTALLER_UNDER_TEST
 const expectedPort = process.env.DSH_VIBEIFY_EXPECTED_PORT || "39989";
 const governedPackage = JSON.parse(await readFile(path.join(root, "plugins", "dsh-vibeify", "package.json"), "utf8"));
 const qualifiedDshVersion = governedPackage.peerDependencies["@deepseek-ai/dsh-agent"];
-const qualifiedFrameworkVersions = { cordis: "4.1.0", schemastery: "3.19.0", "cordis-plugin-include": "1.1.0" };
+const qualifiedFrameworkVersions = { cordis: "4.2.1", schemastery: "3.20.1", "cordis-plugin-include": "1.2.1" };
 
 async function executable(filePath, source) {
   await writeFile(filePath, source, "utf8");
@@ -163,6 +163,7 @@ exec "$REAL_CURL" "$@"
         ...process.env,
         CODEX_HOME: path.join(directory, "codex-home"),
         DSH_HOME: dshHome,
+        DSH_RUNTIME_ANCHOR: path.join(runtimeRoot, "package.json"),
         DSH_VIBEIFY_SOURCE_DIRECTORY: root,
         DSH_PROFILE: "web",
         DSH_PORT: "39989",

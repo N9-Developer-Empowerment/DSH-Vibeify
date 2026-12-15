@@ -6,7 +6,7 @@ This page is for people who want to use DSH Vibeify without becoming terminal ex
 
 | Computer | Download | Current confidence |
 | --- | --- | --- |
-| Apple-silicon Mac, macOS 14 or newer | `DSH-Vibeify-Installer-macOS.zip` | Tested on a real Apple-silicon Mac, including the public download, archive integrity, source validation, and an isolated installer-flow simulation. |
+| Apple-silicon Mac, macOS 14 or newer | `DSH-Vibeify-Installer-macOS.zip` | Tested on a real Apple-silicon Mac with an isolated upgrade from 0.17.1, archive and source checks, and a live server readiness check. |
 | Windows 10/11, x64 or arm64 | `DSH-Vibeify-Installer-Windows.zip` | Preview. The PowerShell source and cross-platform contracts are checked, but this release still needs a real Windows-machine installation run before it is labelled fully verified. |
 | Current desktop Linux, x64 or arm64 | `DSH-Vibeify-Installer-Linux.zip` | Preview. The shell syntax and cross-platform contracts are checked, but each distribution still needs a real-machine installation run before it is labelled fully verified. |
 
@@ -63,7 +63,13 @@ The installer should not be run with `sudo`. If npm cannot write its user-level 
 
 ## It says Node.js is missing or too old
 
-Use the [official Node.js download page](https://nodejs.org/en/download). DSH currently requires Node.js 22.19 or later in the 22.x line, or Node.js 24 or later. Close and reopen the installer after Node finishes installing.
+Use the [official Node.js download page](https://nodejs.org/en/download). This release requires Node.js 24.9.0 or later. Close and reopen the installer after Node finishes installing.
+
+## How can I tell which models are running?
+
+In **Both**, start a new session with the Vibeify DeepSeek preset. [DeepSeek serves Flash 1214 through `deepseek-flash`](https://api-docs.deepseek.com/quick_start/pricing/), so the menu may simply say Flash. DeepSeek decides whether to ask GPT-6.3 Astra for help and checks the answer. Codex needs a ChatGPT sign-in with access to Astra. If your account lacks access, choose DeepSeek only or keep working with DeepSeek without the optional worker.
+
+In **ChatGPT only**, open **Settings → Codex → Reload available models**. Select Astra and a supported effort if listed. Changing this setting affects the next turn. A release update preserves your saved lead choice.
 
 ## DSH was updated but the page still looks old
 
@@ -79,7 +85,7 @@ node scripts/support-report.mjs --prompt
 
 ## DeepSeek or ChatGPT does not answer
 
-Installation and provider connection are separate. Open **Settings → Models** in DSH to connect DeepSeek. The **Both** option keeps DeepSeek as lead and uses GPT-6.1 Sol only for optional bounded worker tasks; complete `codex login` with ChatGPT if you want that worker. **ChatGPT only** keeps Codex in the lead. Never paste a provider key into a support chat, screenshot, issue, or terminal command suggested by a stranger.
+Installation and provider connection are separate. Open **Settings → Models** in DSH to connect DeepSeek. The **Both** option keeps DeepSeek as lead and uses GPT-6.3 Astra only for optional bounded worker tasks; complete `codex login` with ChatGPT if you want that worker. **ChatGPT only** keeps Codex in the lead. Never paste a provider key into a support chat, screenshot, issue, or terminal command suggested by a stranger.
 
 If the native worker cannot access a protected connected app or needs human input, it fails closed. Continue through the lead agent's normal confirmation flow instead. The two-worker limit is a model instruction, not a technical quota cap. DeepSeek API usage and ChatGPT plan usage are separate.
 

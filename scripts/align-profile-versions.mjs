@@ -1,4 +1,4 @@
-import { copyFile, readFile, rename, realpath, writeFile } from "node:fs/promises";
+import { copyFile, lstat, readFile, rename, realpath, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
 
@@ -24,22 +24,35 @@ const retired = new Set([
   "@deepseek-ai/dsh-workflow-worker-thread",
 ]);
 const qualified = JSON.parse(await readFile(new URL("../plugins/dsh-vibeify/package.json", import.meta.url), "utf8")).peerDependencies["@deepseek-ai/dsh-agent"];
-const previous = new Set(["0.1.5-rc.3", "0.1.7-rc.2", "0.2.0-rc.2"].filter((version) => version !== qualified));
+const previous = new Set(["0.1.5-rc.3", "0.1.7-rc.2", "0.2.0-rc.2", "0.2.1-rc.2"].filter((version) => version !== qualified));
+// The supported runtime releases after the 0.2.0 line removed these root pins.
 const retiredIn021 = new Set(["@deepseek-ai/dsh-invariants", "@deepseek-ai/dsh-subagent-in-process-driver"]);
+// These rc2-only packages have no rc5 release. An exact inherited pin must be
+// removed rather than advanced to a nonexistent package version.
+const retiredIn022 = new Set([
+  "@deepseek-ai/dsh-api-account-controller",
+  "@deepseek-ai/dsh-client-ui-deepseek-model-label-1017",
+  "@deepseek-ai/dsh-deepseek-account-platform",
+  "@deepseek-ai/dsh-office-to-pdf",
+]);
 
-const frameworkTargets = qualified === "0.2.1-rc.2"
-  ? { "@deepseek-ai/cordis": "4.0.5", "@deepseek-ai/schemastery": "3.18.5" }
-  : { "@deepseek-ai/cordis": "4.0.4", "@deepseek-ai/schemastery": "3.18.4" };
+const frameworkTargets = {
+  "@deepseek-ai/cordis": "4.1.0",
+  "@deepseek-ai/schemastery": "3.19.0",
+  "@deepseek-ai/cordis-plugin-include": "1.1.0",
+};
 const frameworkPrevious = {
-  "@deepseek-ai/cordis": new Set(["4.0.2", "4.0.4"]),
-  "@deepseek-ai/schemastery": new Set(["3.18.2", "3.18.4"]),
-  "@deepseek-ai/cordis-plugin-include": new Set(["1.0.8", "1.0.9"]),
+  "@deepseek-ai/cordis": new Set(["4.0.2", "4.0.4", "4.0.5"]),
+  "@deepseek-ai/schemastery": new Set(["3.18.2", "3.18.4", "3.18.5"]),
+  "@deepseek-ai/cordis-plugin-include": new Set(["1.0.8", "1.0.9", "1.0.10"]),
 };
 let changes = 0;
 // A profile that only owns selected peer packages mixes its scope registry with
 // CLI fallback bundles. Equal versions still have different Symbols/WeakMaps.
 // Install the declared core bundles into the same dependency graph as plugins.
 const bundles = profile.dsh?.profile?.bundles;
+const upgradeInstalledGraph = runtimeAnchor && Array.isArray(bundles) && bundles.includes("@deepseek-ai/dsh-web-app")
+  && ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app"].some((name) => previous.has(profile.dependencies?.[name]));
 if (Array.isArray(bundles) && bundles.includes("@deepseek-ai/dsh-web-app")) {
   profile.dependencies ??= {};
   profile.pnpm ??= {};
@@ -116,7 +129,6 @@ if (Array.isArray(bundles) && bundles.includes("@deepseek-ai/dsh-web-app")) {
       await alignRuntimePackage(packageName);
     }
   }
-  if (qualified === "0.2.1-rc.2") frameworkTargets["@deepseek-ai/cordis-plugin-include"] = "1.0.10";
   for (const [name, version] of Object.entries(frameworkTargets)) {
     if (profile.pnpm.overrides[name] === undefined) {
       profile.pnpm.overrides[name] = version;
@@ -127,7 +139,7 @@ if (Array.isArray(bundles) && bundles.includes("@deepseek-ai/dsh-web-app")) {
 for (const entries of [profile.dependencies, profile.devDependencies, profile.pnpm?.overrides]) {
   if (!entries || typeof entries !== "object" || Array.isArray(entries)) continue;
   for (const [name, version] of Object.entries(entries)) {
-    if ((retired.has(name) && previous.has(version)) || (qualified.startsWith("0.2.1-") && retiredIn021.has(name) && (previous.has(version) || version === qualified))) {
+    if ((retired.has(name) || retiredIn021.has(name) || retiredIn022.has(name)) && previous.has(version)) {
       delete entries[name];
       changes += 1;
       continue;
@@ -144,15 +156,41 @@ for (const entries of [profile.dependencies, profile.devDependencies, profile.pn
     }
   }
 }
+async function present(file) {
+  try {
+    await lstat(file);
+    return true;
+  } catch (error) {
+    if (error?.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
 if (changes) {
   const backupPath = `${packagePath}.vibeify-pre-dsh-${qualified}-backup`;
   const temporaryPath = join(dirname(packagePath), `.vibeify-profile-${process.pid}.tmp`);
   try { await copyFile(packagePath, backupPath, 1); } catch (error) { if (error?.code !== "EEXIST") throw error; }
+  const graph = join(dirname(packagePath), "node_modules");
+  const graphBackup = `${graph}.vibeify-pre-dsh-${qualified}-backup`;
+  let movedGraph = false;
   try {
     await writeFile(temporaryPath, `${JSON.stringify(profile, null, 2)}\n`, { mode: 0o600 });
+    if (upgradeInstalledGraph && await present(graph)) {
+      // pnpm can leave physically reachable previous-runtime peers in the old
+      // graph even after every lock entry is updated. Keep the lock to preserve
+      // unrelated versions, but rebuild the installed tree from it.
+      if (await present(graphBackup)) throw new Error("A prior DSH dependency backup already exists; restore or move it before retrying.");
+      const lock = join(dirname(packagePath), "pnpm-lock.yaml");
+      if (await present(lock)) await copyFile(lock, `${lock}.vibeify-pre-dsh-${qualified}-backup`, 1).catch(error => {
+        if (error?.code !== "EEXIST") throw error;
+      });
+      await rename(graph, graphBackup);
+      movedGraph = true;
+    }
     await rename(temporaryPath, packagePath);
   } catch (error) {
-    await import("node:fs/promises").then(({ rm }) => rm(temporaryPath, { force: true }));
+    if (movedGraph) await rename(graphBackup, graph);
+    await rm(temporaryPath, { force: true });
     throw error;
   }
 }

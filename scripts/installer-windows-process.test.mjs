@@ -9,7 +9,7 @@ import test from "node:test";
 const exec = promisify(execFile);
 const root = path.resolve(import.meta.dirname, "..");
 const installer = await readFile(path.join(root, "scripts/Install DSH Vibeify.ps1"), "utf8");
-const functions = installer.slice(installer.indexOf("function Get-LocalListenerIds"), installer.indexOf("function Install-ImmutableDshPlugin"));
+const functions = installer.slice(installer.indexOf("function Get-LocalListenerIds"), installer.indexOf("function Get-ImmutableDshPluginSpec"));
 let powershell;
 for (const candidate of ["pwsh", ...(process.platform === "win32" ? ["powershell.exe"] : [])]) {
   try {

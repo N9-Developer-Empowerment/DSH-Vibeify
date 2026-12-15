@@ -10,6 +10,7 @@ const fixture = new URLSearchParams(window.location.search).get("fixture");
 const modelFixture = fixture?.startsWith("codex-models");
 const previewModels = [
   { model: "gpt-6-luna", label: "GPT-6 Luna", efforts: ["low", "medium", "high", "xhigh", "max"].map((id) => ({ id, label: id })), defaultEffort: "medium" },
+  { model: "gpt-6.3-astra", label: "GPT-6.3 Astra", efforts: ["low", "medium", "high", "xhigh", "max", "ultra"].map((id) => ({ id, label: id })), defaultEffort: "medium" },
   { model: "gpt-6.1-sol", label: "GPT-6.1 Sol", efforts: ["low", "medium", "high", "xhigh", "max", "ultra"].map((id) => ({ id, label: id })), defaultEffort: "medium" },
 ];
 let modelSelection = { model: fixture === "codex-models-unavailable" ? "retired-model" : "gpt-6-luna", reasoningEffort: "max" };

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   CODEX_CAPABILITY_PRESETS,
   CODEX_MODEL_CHOICES,
+  selectableCodexModels,
+  modelLabel,
   DEFAULT_CODEX_RUNTIME_SETTINGS,
   listCodexModels,
   resolveCodexRuntimeSettings,
@@ -22,8 +24,11 @@ test("frontier capability defaults to Luna Max and keeps GPT-6 models exact", ()
     reasoningEffort: "max",
     summary: "GPT-6 Luna at Max for planning, judgment, integration, and verification.",
   });
-  assert.deepEqual(CODEX_MODEL_CHOICES.slice(0, 5).map(({ id }) => id), [
+  assert.deepEqual(CODEX_MODEL_CHOICES.slice(0, 8).map(({ id }) => id), [
     "gpt-6-luna",
+    "gpt-6.3-astra",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
     "gpt-6.1-sol",
     "gpt-6-sol",
     "gpt-6-astra",
@@ -160,4 +165,27 @@ test("authenticated model discovery rejects repeated cursors and runaway paginat
     data: [{ id: "gpt-6-luna", model: "gpt-6-luna" }],
     nextCursor: params.cursor === undefined ? "page-2" : null,
   })), /duplicate model gpt-6-luna/);
+});
+
+test("Astra 6.3 retains catalogue authority for visibility and reasoning", () => {
+  const model = "gpt-6.3-astra";
+  const astra = { model, inputModalities: ["text", "image"], supportedReasoningEfforts: [{ reasoningEffort: "high" }] };
+  const selection = { capabilityLevel: "custom", model, reasoningEffort: "high" };
+  assert.equal(modelLabel(model), "GPT-6.3 Astra");
+  assert.equal(validateCodexRuntimeSettingsAgainstCatalog(selection, [astra]), astra);
+  assert.throws(() => validateCodexRuntimeSettingsAgainstCatalog(selection, []), /not available/);
+  assert.throws(() => validateCodexRuntimeSettingsAgainstCatalog({ ...selection, reasoningEffort: "max" }, [astra]), /does not support/);
+  assert.deepEqual(selectableCodexModels([{ ...astra, hidden: true }]), []);
+  assert.equal(selectableCodexModels([astra])[0].model, model);
+});
+
+test("only offer reasoning choices the bridge can store and send", () => {
+  const entry = {
+    model: "gpt-6.3-astra", inputModalities: ["text", "image"], defaultReasoningEffort: "persistent",
+    supportedReasoningEfforts: ["low", "medium", "ultra", "persistent"].map(reasoningEffort => ({ reasoningEffort })),
+  };
+  const [choice] = selectableCodexModels([entry]);
+  assert.deepEqual(choice.efforts.map(row => row.id), ["low", "medium", "ultra"]);
+  assert.equal(choice.defaultEffort, "low");
+  assert.deepEqual(selectableCodexModels([{ ...entry, supportedReasoningEfforts: [{ reasoningEffort: "future" }] }]), []);
 });

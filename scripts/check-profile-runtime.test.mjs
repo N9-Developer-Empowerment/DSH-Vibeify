@@ -40,3 +40,18 @@ test("missing and unqualified runtime entries fail before activation", async (t)
   await rm(join(modules, "dsh-agent"), { recursive: true });
   assert.throws(() => checkProfileRuntime(packagePath), /Missing installed profile runtime/);
 });
+
+test("the combined profile resolves the actual pinned Codex CLI from its native worker", async (t) => {
+  const { packagePath, modules, runtimeVersion } = await fixture(t);
+  const qualified = JSON.parse(await readFile(new URL("../plugins/dsh-vibeify/package.json", import.meta.url), "utf8")).dependencies["@openai/codex"];
+  await writeFile(packagePath, JSON.stringify({ dependencies: { "dsh-vibeify-deepseek": "file:local.tgz" } }));
+  const worker = join(modules, "dsh-subagent-codex");
+  const codex = join(worker, "node_modules", "@openai", "codex");
+  await mkdir(codex, { recursive: true });
+  await writeFile(join(worker, "package.json"), JSON.stringify({ name: "@deepseek-ai/dsh-subagent-codex", version: runtimeVersion }));
+  const install = version => writeFile(join(codex, "package.json"), JSON.stringify({ name: "@openai/codex", version }));
+  await install("0.172.0");
+  assert.throws(() => checkProfileRuntime(packagePath), /Unqualified Codex/);
+  await install(qualified);
+  assert.equal(checkProfileRuntime(packagePath), 5);
+});

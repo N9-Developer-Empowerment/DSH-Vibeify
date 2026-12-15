@@ -1,10 +1,23 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = (relativePath) => readFile(path.join(root, relativePath), "utf8");
+
+test("macOS download check works without an interactive terminal", {
+  skip: process.platform !== "darwin",
+}, () => {
+  const result = spawnSync("bash", [path.join(root, "scripts", "Install DSH Vibeify.command"), "--check"], {
+    env: { ...process.env, TERM: "dumb", DSH_VIBEIFY_SOURCE_DIRECTORY: root },
+    encoding: "utf8",
+    timeout: 30_000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /macOS downloader check passed/);
+});
 
 test("macOS and Linux installers provide a non-installing download check", async () => {
   for (const relativePath of [
@@ -15,7 +28,7 @@ test("macOS and Linux installers provide a non-installing download check", async
     assert.match(source, /--check/);
     assert.match(source, /installer-self-check\.mjs/);
     assert.match(source, /Nothing was installed, no profile changed, and no model was called/);
-    assert.match(source, /major===22&&minor>=19/);
+    assert.match(source, /major===24&&minor>=9/);
     assert.match(source, /chat\.deepseek\.com/);
     assert.match(source, /chatgpt\.com/);
     assert.match(source, /gemini\.google\.com/);

@@ -6,7 +6,9 @@ import { pathToFileURL } from "node:url";
 // Version equality is insufficient: dsh-scope owns private Symbols and WeakMaps.
 // Resolve from each actual package location, just as Node does at runtime.
 export function checkProfileRuntime(packagePath, runtimeAnchor) {
-  const qualified = JSON.parse(readFileSync(new URL("../plugins/dsh-vibeify/package.json", import.meta.url), "utf8")).peerDependencies["@deepseek-ai/dsh-agent"];
+  const manifest = JSON.parse(readFileSync(new URL("../plugins/dsh-vibeify/package.json", import.meta.url), "utf8"));
+  const qualified = manifest.peerDependencies["@deepseek-ai/dsh-agent"];
+  const profile = JSON.parse(readFileSync(packagePath, "utf8"));
   const require = createRequire(packagePath);
   const consumers = ["dsh-agent", "dsh-agent-preset-registry", "dsh-tools", "dsh-subagent", "dsh-tool-subagent"];
   const scopes = new Set();
@@ -27,6 +29,15 @@ export function checkProfileRuntime(packagePath, runtimeAnchor) {
     if (profileBoot !== expectedBoot) throw new Error("Split DSH bootstrap state: settings cannot reload this profile.");
   }
   if (scopes.size !== 1) throw new Error("Split DSH session scopes: reinstall the aligned profile before activation.");
+  if (profile.dependencies?.["dsh-vibeify-deepseek"]) {
+    // pnpm can leave a nested CLI behind even when the profile override is correct.
+    const nativeWorker = realpathSync(require.resolve("@deepseek-ai/dsh-subagent-codex/package.json"));
+    const codexPath = createRequire(nativeWorker).resolve("@openai/codex/package.json");
+    const installed = JSON.parse(readFileSync(codexPath, "utf8"));
+    if (JSON.parse(readFileSync(nativeWorker, "utf8")).version !== qualified || installed.version !== manifest.dependencies["@openai/codex"]) {
+      throw new Error("Unqualified Codex worker or CLI. Reinstall the complete Vibeify bundle.");
+    }
+  }
   return consumers.length;
 }
 

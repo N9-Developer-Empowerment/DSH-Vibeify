@@ -24,7 +24,7 @@ const retired = new Set([
   "@deepseek-ai/dsh-workflow-worker-thread",
 ]);
 const qualified = JSON.parse(await readFile(new URL("../plugins/dsh-vibeify/package.json", import.meta.url), "utf8")).peerDependencies["@deepseek-ai/dsh-agent"];
-const previous = new Set(["0.1.5-rc.3", "0.1.7-rc.2", "0.2.0-rc.2", "0.2.1-rc.2"].filter((version) => version !== qualified));
+const previous = new Set(["0.1.5-rc.3", "0.1.7-rc.2", "0.2.0-rc.2", "0.2.1-rc.2", "0.2.2-rc.5"].filter((version) => version !== qualified));
 // The supported runtime releases after the 0.2.0 line removed these root pins.
 const retiredIn021 = new Set(["@deepseek-ai/dsh-invariants", "@deepseek-ai/dsh-subagent-in-process-driver"]);
 // These rc2-only packages have no rc5 release. An exact inherited pin must be
@@ -36,15 +36,27 @@ const retiredIn022 = new Set([
   "@deepseek-ai/dsh-office-to-pdf",
 ]);
 
+// DSH 0.3 moved plugin management and replaced the old tool executors.
+// Only remove known inherited versions. Custom dependencies stay intact.
+const retiredIn030 = new Set([
+  "@deepseek-ai/dsh-client-ui-settings-plugin-inventory",
+  "@deepseek-ai/dsh-client-ui-settings-plugins",
+  "@deepseek-ai/dsh-tool-executor-native",
+  "@deepseek-ai/dsh-tool-executor-ptc",
+  "@deepseek-ai/dsh-tool-office",
+  "@deepseek-ai/dsh-tool-working-directory",
+]);
+const removedPackages = new Set([...retired, ...retiredIn021, ...retiredIn022, ...retiredIn030]);
+
 const frameworkTargets = {
-  "@deepseek-ai/cordis": "4.1.0",
-  "@deepseek-ai/schemastery": "3.19.0",
-  "@deepseek-ai/cordis-plugin-include": "1.1.0",
+  "@deepseek-ai/cordis": "4.2.1",
+  "@deepseek-ai/schemastery": "3.20.1",
+  "@deepseek-ai/cordis-plugin-include": "1.2.1",
 };
 const frameworkPrevious = {
-  "@deepseek-ai/cordis": new Set(["4.0.2", "4.0.4", "4.0.5"]),
-  "@deepseek-ai/schemastery": new Set(["3.18.2", "3.18.4", "3.18.5"]),
-  "@deepseek-ai/cordis-plugin-include": new Set(["1.0.8", "1.0.9", "1.0.10"]),
+  "@deepseek-ai/cordis": new Set(["4.0.2", "4.0.4", "4.0.5", "4.1.0"]),
+  "@deepseek-ai/schemastery": new Set(["3.18.2", "3.18.4", "3.18.5", "3.19.0"]),
+  "@deepseek-ai/cordis-plugin-include": new Set(["1.0.8", "1.0.9", "1.0.10", "1.1.0"]),
 };
 let changes = 0;
 // A profile that only owns selected peer packages mixes its scope registry with
@@ -73,7 +85,7 @@ if (Array.isArray(bundles) && bundles.includes("@deepseek-ai/dsh-web-app")) {
       throw new Error("Profile alignment requires the qualified DSH installation.");
     }
     const require = createRequire(runtimeAnchor);
-    // DSH 0.2 bootstrap owns a private WeakMap used by settings/profile reload.
+    // DSH bootstrap owns a private WeakMap used by settings/profile reload.
     // The launcher and profile consumers must resolve the same physical module.
     const bootPath = await realpath(require.resolve("@deepseek-ai/dsh-app-boot/package.json"));
     for (const name of Object.keys(frameworkTargets)) {
@@ -139,7 +151,7 @@ if (Array.isArray(bundles) && bundles.includes("@deepseek-ai/dsh-web-app")) {
 for (const entries of [profile.dependencies, profile.devDependencies, profile.pnpm?.overrides]) {
   if (!entries || typeof entries !== "object" || Array.isArray(entries)) continue;
   for (const [name, version] of Object.entries(entries)) {
-    if ((retired.has(name) || retiredIn021.has(name) || retiredIn022.has(name)) && previous.has(version)) {
+    if (removedPackages.has(name) && previous.has(version)) {
       delete entries[name];
       changes += 1;
       continue;

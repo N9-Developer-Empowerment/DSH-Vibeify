@@ -46,10 +46,6 @@ for command_name in curl unzip npm node; do
   fi
 done
 
-if ! node -e 'const [major,minor]=process.versions.node.split(".").map(Number);process.exit((major===24&&minor>=9)||major>24?0:1)'; then
-  fail "DSH needs Node.js 24.9.0 or later; this computer has $(node --version)."
-fi
-
 temporary_directory="$(mktemp -d -t dsh-vibeify-download.XXXXXX)"
 trap 'rm -rf "$temporary_directory"' EXIT
 archive="$temporary_directory/dsh-vibeify.zip"
@@ -61,6 +57,7 @@ project_directory="$temporary_directory/DSH-Vibeify-main"
 [[ -d "$project_directory" ]] || fail "The downloaded Vibeify archive had an unexpected layout."
 chmod +x "$project_directory/scripts/install-dsh.sh" "$project_directory/scripts/install-vibeify.sh" "$project_directory/scripts/doctor.sh"
 
+node "$project_directory/scripts/check-node-version.mjs" || fail "Update Node.js before installing DSH."
 if [[ -f "$project_directory/scripts/installer-self-check.mjs" ]]; then
   node "$project_directory/scripts/installer-self-check.mjs" "$project_directory" || fail "The download failed its source checks. Do not install it."
 else

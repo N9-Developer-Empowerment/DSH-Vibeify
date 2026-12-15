@@ -1,13 +1,13 @@
 {
   "name": "dsh-vibeify-deepseek",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "description": "Optional native DeepSeek-led routing for DSH Vibeify.",
   "type": "module",
   "main": "index.js",
   "exports": { ".": "./index.js", "./package.json": "./package.json" },
   "files": ["index.js", "cordis.patch.yml"],
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
-  "peerDependencies": { "@deepseek-ai/dsh-system-prompt": "0.2.2-rc.5" },
-  "engines": { "node": ">=24.9.0" },
+  "peerDependencies": { "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.2" },
+  "engines": { "node": "^24.22.3 || >=26.13.1" },
   "license": "MIT"
 }

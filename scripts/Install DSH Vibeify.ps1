@@ -211,15 +211,6 @@ try {
     }
   }
 
-  $nodeVersionText = (& node -p "process.versions.node" | Out-String).Trim()
-  Assert-Native "Reading the Node.js version"
-  $nodeParts = $nodeVersionText.Split(".")
-  $nodeMajor = [int]$nodeParts[0]
-  $nodeMinor = [int]$nodeParts[1]
-  if (-not (($nodeMajor -eq 24 -and $nodeMinor -ge 9) -or $nodeMajor -gt 24)) {
-    throw "DSH needs Node.js 24.9.0 or later; this computer has v$nodeVersionText."
-  }
-
   $TemporaryDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("dsh-vibeify-download-" + [guid]::NewGuid().ToString("N"))
   New-Item -ItemType Directory -Path $TemporaryDirectory | Out-Null
   try {
@@ -237,6 +228,8 @@ try {
       throw "The Vibeify source had an unexpected layout."
     }
 
+    & node (Join-Path $ProjectDirectory "scripts\check-node-version.mjs")
+    Assert-Native "Checking DSH Node.js compatibility"
     $SelfCheck = Join-Path $ProjectDirectory "scripts\installer-self-check.mjs"
     if (Test-Path -LiteralPath $SelfCheck) {
       & node $SelfCheck $ProjectDirectory

@@ -86,16 +86,11 @@ for command_name in curl unzip npm node; do
   if ! command -v "$command_name" >/dev/null 2>&1; then
     if [[ "$command_name" == "node" || "$command_name" == "npm" ]]; then
       open "https://nodejs.org/en/download"
-      fail "Node.js 24.9.0 or newer is needed. Its official download page has been opened; install it, then run this helper again."
+      fail "A supported Node.js release is needed. Its official download page has been opened; install it, then run this helper again."
     fi
     fail "$command_name is missing from this Mac."
   fi
 done
-
-if ! node -e 'const [major,minor]=process.versions.node.split(".").map(Number);process.exit((major===24&&minor>=9)||major>24?0:1)'; then
-  open "https://nodejs.org/en/download"
-  fail "DSH needs Node.js 24.9.0 or later; this Mac has $(node --version)."
-fi
 
 temporary_directory="$(mktemp -d -t dsh-vibeify-download.XXXXXX)"
 trap 'rm -rf "$temporary_directory"' EXIT
@@ -113,6 +108,7 @@ else
   [[ -d "$project_directory" ]] || fail "The downloaded Vibeify archive had an unexpected layout."
 fi
 chmod +x "$project_directory/scripts/install-dsh.sh" "$project_directory/scripts/install-vibeify.sh" "$project_directory/scripts/doctor.sh"
+node "$project_directory/scripts/check-node-version.mjs" || fail "Update Node.js before installing DSH."
 if [[ -f "$project_directory/scripts/installer-self-check.mjs" ]]; then
   node "$project_directory/scripts/installer-self-check.mjs" "$project_directory" || fail "The download failed its source checks. Do not install it."
 else

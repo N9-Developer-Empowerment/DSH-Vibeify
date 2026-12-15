@@ -31,7 +31,7 @@ repository_root="$REPO_ROOT"
 runtime_anchor="$RUNTIME_ANCHOR"
 provider_mode="$PROVIDER_MODE"
 profile=web
-qualified_dsh_version=0.2.2-rc.5
+qualified_dsh_version=0.3.0-rc.2
 plugin_name=dsh-vibeify-experience
 visual_plugin_name=dsh-visuals
 social_plugin_name=dsh-social-desk
@@ -67,7 +67,7 @@ test("fresh DeepSeek-led install creates profile before real helper and installs
   assert.equal(result.profile.pnpm.overrides["@deepseek-ai/dsh-subagent-codex>@openai/codex"], "0.177.4");
   assert.match(result.patch, /defaultPreset: ask/);
   assert.match(result.patch, /selectedDefault: vibeify-deepseek/);
-  assert.match(result.trace, /^init\nadd:plugin --profile web add --workspace-root file:dsh-vibeify-experience\.tgz file:dsh-visuals\.tgz file:dsh-social-desk\.tgz @deepseek-ai\/dsh-subagent-codex@0\.2\.2-rc\.5 file:dsh-vibeify-deepseek\.tgz\n$/);
+  assert.match(result.trace, /^init\nadd:plugin --profile web add --workspace-root file:dsh-vibeify-experience\.tgz file:dsh-visuals\.tgz file:dsh-social-desk\.tgz @deepseek-ai\/dsh-subagent-codex@0\.3\.0-rc\.2 file:dsh-vibeify-deepseek\.tgz\n$/);
 });
 
 test("other modes do not configure DeepSeek leadership and preserve existing worker upgrades", async (t) => {
@@ -76,7 +76,7 @@ test("other modes do not configure DeepSeek leadership and preserve existing wor
     assert.equal(result.profile.privateSetting, "keep");
     assert.equal(result.profile.pnpm, undefined);
     assert.doesNotMatch(result.patch, /vibeify-deepseek/);
-    assert.match(result.trace, /add:.*@deepseek-ai\/dsh-subagent-codex@0\.2\.2-rc\.5/);
+    assert.match(result.trace, /add:.*@deepseek-ai\/dsh-subagent-codex@0\.3\.0-rc\.2/);
     assert.doesNotMatch(result.trace, /file:dsh-vibeify-deepseek\.tgz/);
   }
 });

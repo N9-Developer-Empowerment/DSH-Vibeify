@@ -63,7 +63,7 @@ The installer should not be run with `sudo`. If npm cannot write its user-level 
 
 ## It says Node.js is missing or too old
 
-Use the [official Node.js download page](https://nodejs.org/en/download). This release requires Node.js 24.9.0 or later. Close and reopen the installer after Node finishes installing.
+Use the [official Node.js download page](https://nodejs.org/en/download). This release requires Node.js 24.22.3 or newer on the 24.x line, or 26.13.1 or later. DSH does not support Node.js 25. Check `node --version` in a new terminal, then reopen the installer. If another project needs an older Node.js version, use a separate installation for DSH.
 
 ## How can I tell which models are running?
 

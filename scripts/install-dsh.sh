@@ -2,6 +2,13 @@
 set -euo pipefail
 
 script_directory="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+for command_name in node npm; do
+  if ! command -v "$command_name" >/dev/null 2>&1; then
+    echo "Missing $command_name. Install a supported Node.js release, then retry." >&2
+    exit 1
+  fi
+done
+
 tested_version="$(node -p "require(process.argv[1]).peerDependencies['@deepseek-ai/dsh-agent']" "$script_directory/../plugins/dsh-vibeify/package.json")"
 target_version="${DSH_VERSION:-$tested_version}"
 replace=false
@@ -16,13 +23,6 @@ elif [[ $# -gt 0 ]]; then
   exit 2
 fi
 
-for command_name in node npm; do
-  if ! command -v "$command_name" >/dev/null 2>&1; then
-    echo "Missing $command_name. Install Node.js 24.9.0 or newer, then retry." >&2
-    exit 1
-  fi
-done
-
 if [[ "$use_latest" == true ]]; then
   target_version="$(npm view @deepseek-ai/dsh@latest version)"
   if [[ -z "$target_version" ]]; then
@@ -31,10 +31,7 @@ if [[ "$use_latest" == true ]]; then
   fi
 fi
 
-if ! node -e 'const [major,minor]=process.versions.node.split(".").map(Number);process.exit((major===24&&minor>=9)||major>24?0:1)'; then
-  echo "Node.js 24.9.0 or later, is required; found $(node --version)." >&2
-  exit 1
-fi
+node "$script_directory/check-node-version.mjs"
 
 if command -v dsh >/dev/null 2>&1; then
   current_version="$(dsh --version)"

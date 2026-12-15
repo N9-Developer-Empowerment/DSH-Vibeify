@@ -27,6 +27,7 @@ dsh_home="${DSH_HOME:-$HOME/.dsh}"
 profile_directory="$dsh_home/profiles/$profile"
 legacy_package="dsh-llm-codex-chatgpt-local"
 
+node "$script_directory/check-node-version.mjs"
 if ! command -v dsh >/dev/null 2>&1; then
   echo "DeepSeek Harness is not installed. Run $repository_root/scripts/install-dsh.sh first." >&2
   exit 1

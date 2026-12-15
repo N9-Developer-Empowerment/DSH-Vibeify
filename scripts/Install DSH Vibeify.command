@@ -72,7 +72,6 @@ stop_confirmed_dsh() {
   done
   fail "The confirmed DSH process did not stop after SIGTERM. No update was installed."
 }
-clear
 printf '╭──────────────────────────────────────────────╮\n'
 printf '│          Install or update DSH Vibeify       │\n'
 printf '╰──────────────────────────────────────────────╯\n'

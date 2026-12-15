@@ -6,7 +6,7 @@ This page is for people who want to use DSH Vibeify without becoming terminal ex
 
 | Computer | Download | Current confidence |
 | --- | --- | --- |
-| Apple-silicon Mac, macOS 14 or newer | `DSH-Vibeify-Installer-macOS.zip` | Tested on a real Apple-silicon Mac, including the public download, archive integrity, source validation, and an isolated installer-flow simulation. |
+| Apple-silicon Mac, macOS 14 or newer | `DSH-Vibeify-Installer-macOS.zip` | Tested on a real Apple-silicon Mac with an isolated upgrade from 0.17.1, archive and source checks, and a live server readiness check. |
 | Windows 10/11, x64 or arm64 | `DSH-Vibeify-Installer-Windows.zip` | Preview. The PowerShell source and cross-platform contracts are checked, but this release still needs a real Windows-machine installation run before it is labelled fully verified. |
 | Current desktop Linux, x64 or arm64 | `DSH-Vibeify-Installer-Linux.zip` | Preview. The shell syntax and cross-platform contracts are checked, but each distribution still needs a real-machine installation run before it is labelled fully verified. |
 
